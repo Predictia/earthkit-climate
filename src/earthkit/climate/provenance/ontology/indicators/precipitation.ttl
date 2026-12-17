@@ -36,17 +36,17 @@
                           :thresholdValue 20.0 .
 
 :r75pThreshold rdf:type owl:NamedIndividual , :Threshold ;
-               :dependsOnReferencePeriod :baseline1961_1990 ;
+               :dependsOnReferencePeriod :climatologicalReferencePeriod ;
                :hasUnit :mm ;
                :thresholdValue 75 .
 
 :r95pThreshold rdf:type owl:NamedIndividual , :Threshold ;
-               :dependsOnReferencePeriod :baseline1961_1990 ;
+               :dependsOnReferencePeriod :climatologicalReferencePeriod ;
                :hasUnit :mm ;
                :thresholdValue 95 .
 
 :r99pThreshold rdf:type owl:NamedIndividual , :Threshold ;
-               :dependsOnReferencePeriod :baseline1961_1990 ;
+               :dependsOnReferencePeriod :climatologicalReferencePeriod ;
                :hasUnit :mm ;
                :thresholdValue 99 .
 
@@ -140,47 +140,47 @@
 :r75pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
                  :consumesVariable :pr ;
                  :hasCondition :condR75p ;
-                 :hasReferencePeriod :baseline1961_1990 ;
+                 :hasReferencePeriod :climatologicalReferencePeriod ;
                  :percentileValue 75 .
 
 :r75ptotComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
                     :consumesVariable :pr ;
                     :hasCondition :condR75p ;
-                    :hasReferencePeriod :baseline1961_1990 ;
+                    :hasReferencePeriod :climatologicalReferencePeriod ;
                     :percentileValue 75 .
 
 :r95pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
                  :consumesVariable :pr ;
                  :hasCondition :condR95p ;
-                 :hasReferencePeriod :baseline1961_1990 ;
+                 :hasReferencePeriod :climatologicalReferencePeriod ;
                  :percentileValue 95 .
 
 :r95ptotComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
                     :consumesVariable :pr ;
                     :hasCondition :condR95p ;
-                    :hasReferencePeriod :baseline1961_1990 ;
+                    :hasReferencePeriod :climatologicalReferencePeriod ;
                     :percentileValue 95 .
 
 :r99pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
                  :consumesVariable :pr ;
                  :hasCondition :condR99p ;
-                 :hasReferencePeriod :baseline1961_1990 ;
+                 :hasReferencePeriod :climatologicalReferencePeriod ;
                  :percentileValue 99 .
 
 :r99ptotComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
                     :consumesVariable :pr ;
                     :hasCondition :condR99p ;
-                    :hasReferencePeriod :baseline1961_1990 ;
+                    :hasReferencePeriod :climatologicalReferencePeriod ;
                     :percentileValue 99 .
 
 :spi3Computation rdf:type owl:NamedIndividual , :AggregationComputation ;
                  :consumesVariable :pr ;
-                 :hasReferencePeriod :baseline1961_1990 ;
+                 :hasReferencePeriod :climatologicalReferencePeriod ;
                  :usesAggregationFunction :sum .
 
 :spi6Computation rdf:type owl:NamedIndividual , :AggregationComputation ;
                  :consumesVariable :pr ;
-                 :hasReferencePeriod :baseline1961_1990 ;
+                 :hasReferencePeriod :climatologicalReferencePeriod ;
                  :usesAggregationFunction :sum .
 
 

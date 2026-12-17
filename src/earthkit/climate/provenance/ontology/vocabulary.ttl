@@ -133,8 +133,7 @@
 #    Reference Time Periods
 #################################################################
 
-:baseline1961_1990 rdf:type owl:NamedIndividual ,
-                            :TimePeriod ;
-                   :endDate "1990-12-31"^^xsd:date ;
-                   :startDate "1961-01-01"^^xsd:date ;
-                   rdfs:label "WMO 1961-1990 Reference Period" .
+:climatologicalReferencePeriod rdf:type owl:NamedIndividual ,
+                                        :TimePeriod ;
+                               rdfs:comment "Runtime-specified climatological baseline period." ;
+                               rdfs:label "Climatological Reference Period" .

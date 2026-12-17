@@ -20,22 +20,22 @@
 #################################################################
 
 :tg25pThreshold rdf:type owl:NamedIndividual , :Threshold ;
-                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :dependsOnReferencePeriod :climatologicalReferencePeriod ;
                 :hasUnit :degC ;
                 :thresholdValue 25 .
 
 :tg75pThreshold rdf:type owl:NamedIndividual , :Threshold ;
-                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :dependsOnReferencePeriod :climatologicalReferencePeriod ;
                 :hasUnit :degC ;
                 :thresholdValue 75 .
 
 :rr25pThreshold rdf:type owl:NamedIndividual , :Threshold ;
-                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :dependsOnReferencePeriod :climatologicalReferencePeriod ;
                 :hasUnit :mm ;
                 :thresholdValue 25 .
 
 :rr75pThreshold rdf:type owl:NamedIndividual , :Threshold ;
-                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :dependsOnReferencePeriod :climatologicalReferencePeriod ;
                 :hasUnit :mm ;
                 :thresholdValue 75 .
 
@@ -83,25 +83,23 @@
 :cdComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
                :consumesVariable :tas , :pr ;
                :hasCondition :condCD ;
-               :hasReferencePeriod :baseline1961_1990 ;
+               :hasReferencePeriod :climatologicalReferencePeriod ;
                :percentileValue 25 .
 
 :cwComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
                :consumesVariable :tas , :pr ;
                :hasCondition :condCW ;
-               :hasReferencePeriod :baseline1961_1990 ;
-               :percentileValue 75 .
+               :hasReferencePeriod :climatologicalReferencePeriod .
 
 :wdComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
                :consumesVariable :tas , :pr ;
                :hasCondition :condWD ;
-               :hasReferencePeriod :baseline1961_1990 ;
-               :percentileValue 75 .
+               :hasReferencePeriod :climatologicalReferencePeriod .
 
 :wwComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
                :consumesVariable :tas , :pr ;
                :hasCondition :condWW ;
-               :hasReferencePeriod :baseline1961_1990 ;
+               :hasReferencePeriod :climatologicalReferencePeriod ;
                :percentileValue 75 .
 
 :ppComputation rdf:type owl:NamedIndividual , :AggregationComputation ;

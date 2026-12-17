@@ -44,32 +44,32 @@
               :thresholdValue 5.0 .
 
 :tg10pThreshold rdf:type owl:NamedIndividual , :Threshold ;
-                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :dependsOnReferencePeriod :climatologicalReferencePeriod ;
                 :hasUnit :degC ;
                 :thresholdValue 10 .
 
 :tg90pThreshold rdf:type owl:NamedIndividual , :Threshold ;
-                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :dependsOnReferencePeriod :climatologicalReferencePeriod ;
                 :hasUnit :degC ;
                 :thresholdValue 90 .
 
 :tn10pThreshold rdf:type owl:NamedIndividual , :Threshold ;
-                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :dependsOnReferencePeriod :climatologicalReferencePeriod ;
                 :hasUnit :degC ;
                 :thresholdValue 10 .
 
 :tn90pThreshold rdf:type owl:NamedIndividual , :Threshold ;
-                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :dependsOnReferencePeriod :climatologicalReferencePeriod ;
                 :hasUnit :degC ;
                 :thresholdValue 90 .
 
 :tx10pThreshold rdf:type owl:NamedIndividual , :Threshold ;
-                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :dependsOnReferencePeriod :climatologicalReferencePeriod ;
                 :hasUnit :degC ;
                 :thresholdValue 10 .
 
 :tx90pThreshold rdf:type owl:NamedIndividual , :Threshold ;
-                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :dependsOnReferencePeriod :climatologicalReferencePeriod ;
                 :hasUnit :degC ;
                 :thresholdValue 90 .
 
@@ -231,50 +231,50 @@
 :tg10pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
                   :consumesVariable :tas ;
                   :hasCondition :condColdMeanDay ;
-                  :hasReferencePeriod :baseline1961_1990 ;
+                  :hasReferencePeriod :climatologicalReferencePeriod ;
                   :percentileValue 10 .
 
 :tg90pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
                   :consumesVariable :tas ;
                   :hasCondition :condWarmMeanDay ;
-                  :hasReferencePeriod :baseline1961_1990 ;
+                  :hasReferencePeriod :climatologicalReferencePeriod ;
                   :percentileValue 90 .
 
 :tn10pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
                   :consumesVariable :tasmin ;
                   :hasCondition :condColdNight ;
-                  :hasReferencePeriod :baseline1961_1990 ;
+                  :hasReferencePeriod :climatologicalReferencePeriod ;
                   :percentileValue 10 .
 
 :tn90pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
                   :consumesVariable :tasmin ;
                   :hasCondition :condWarmNight ;
-                  :hasReferencePeriod :baseline1961_1990 ;
+                  :hasReferencePeriod :climatologicalReferencePeriod ;
                   :percentileValue 90 .
 
 :tx10pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
                   :consumesVariable :tasmax ;
                   :hasCondition :condColdDay ;
-                  :hasReferencePeriod :baseline1961_1990 ;
+                  :hasReferencePeriod :climatologicalReferencePeriod ;
                   :percentileValue 10 .
 
 :tx90pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
                   :consumesVariable :tasmax ;
                   :hasCondition :condHotDay ;
-                  :hasReferencePeriod :baseline1961_1990 ;
+                  :hasReferencePeriod :climatologicalReferencePeriod ;
                   :percentileValue 90 .
 
 :csdiDetection rdf:type owl:NamedIndividual , :EventDetectionComputation ;
                :consumesVariable :tasmin ;
                :hasCondition :condColdNight ;
-               :hasReferencePeriod :baseline1961_1990 ;
+               :hasReferencePeriod :climatologicalReferencePeriod ;
                :interruptionTolerance 0 ;
                :minimumDuration 6 .
 
 :heatwaveDetection rdf:type owl:NamedIndividual , :EventDetectionComputation ;
                    :consumesVariable :tasmax ;
                    :hasCondition :condHotDay ;
-                   :hasReferencePeriod :baseline1961_1990 ;
+                   :hasReferencePeriod :climatologicalReferencePeriod ;
                    :interruptionTolerance 0 ;
                    :minimumDuration 6 .
 
