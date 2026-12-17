@@ -1,0 +1,214 @@
+# SPDX-FileCopyrightText: 2026 European Centre for Medium-Range Weather Forecasts (ECMWF)
+# SPDX-License-Identifier: Apache-2.0
+
+@prefix : <http://w3id.org/c3s/wpd-provenance#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <http://w3id.org/c3s/wpd-provenance#> .
+
+<http://w3id.org/c3s/wpd-provenance#WindIndicators> rdf:type owl:Ontology ;
+                                                    owl:imports <http://w3id.org/c3s/wpd-provenance#ClimateIndexOntology> ,
+                                                                <http://w3id.org/c3s/wpd-provenance#ClimateVocabulary> ;
+                                                    rdfs:comment "Wind-based climate indicator individuals." ;
+                                                    rdfs:label "Wind Climate Indicators" .
+
+#################################################################
+#    Thresholds & Conditions
+#################################################################
+
+:wind6BftThreshold rdf:type owl:NamedIndividual , :Threshold ;
+                   :hasUnit :m_s-1 ;
+                   :thresholdValue 10.8 .
+
+:windCalmThreshold rdf:type owl:NamedIndividual , :Threshold ;
+                   :hasUnit :m_s-1 ;
+                   :thresholdValue 2.0 .
+
+:dir45Threshold rdf:type owl:NamedIndividual , :Threshold ;
+                :hasUnit :degrees ;
+                :thresholdValue 45.0 .
+
+:dir135Threshold rdf:type owl:NamedIndividual , :Threshold ;
+                 :hasUnit :degrees ;
+                 :thresholdValue 135.0 .
+
+:dir225Threshold rdf:type owl:NamedIndividual , :Threshold ;
+                 :hasUnit :degrees ;
+                 :thresholdValue 225.0 .
+
+:dir315Threshold rdf:type owl:NamedIndividual , :Threshold ;
+                 :hasUnit :degrees ;
+                 :thresholdValue 315.0 .
+
+:condWind6Bft rdf:type owl:NamedIndividual , :AtomicCondition ;
+              :appliesToVariable :sfcWind ;
+              :usesThreshold :wind6BftThreshold ;
+              :comparisonOperator ">=" .
+
+:condWindCalm rdf:type owl:NamedIndividual , :AtomicCondition ;
+              :appliesToVariable :sfcWind ;
+              :usesThreshold :windCalmThreshold ;
+              :comparisonOperator "<=" .
+
+:condDirGt315 rdf:type owl:NamedIndividual , :AtomicCondition ;
+              :appliesToVariable :windDir ;
+              :usesThreshold :dir315Threshold ;
+              :comparisonOperator ">" .
+
+:condDirLe45 rdf:type owl:NamedIndividual , :AtomicCondition ;
+             :appliesToVariable :windDir ;
+             :usesThreshold :dir45Threshold ;
+             :comparisonOperator "<=" .
+
+:condDirGt45 rdf:type owl:NamedIndividual , :AtomicCondition ;
+             :appliesToVariable :windDir ;
+             :usesThreshold :dir45Threshold ;
+             :comparisonOperator ">" .
+
+:condDirLe135 rdf:type owl:NamedIndividual , :AtomicCondition ;
+              :appliesToVariable :windDir ;
+              :usesThreshold :dir135Threshold ;
+              :comparisonOperator "<=" .
+
+:condDirGt135 rdf:type owl:NamedIndividual , :AtomicCondition ;
+              :appliesToVariable :windDir ;
+              :usesThreshold :dir135Threshold ;
+              :comparisonOperator ">" .
+
+:condDirLe225 rdf:type owl:NamedIndividual , :AtomicCondition ;
+              :appliesToVariable :windDir ;
+              :usesThreshold :dir225Threshold ;
+              :comparisonOperator "<=" .
+
+:condDirGt225 rdf:type owl:NamedIndividual , :AtomicCondition ;
+              :appliesToVariable :windDir ;
+              :usesThreshold :dir225Threshold ;
+              :comparisonOperator ">" .
+
+:condDirLe315 rdf:type owl:NamedIndividual , :AtomicCondition ;
+              :appliesToVariable :windDir ;
+              :usesThreshold :dir315Threshold ;
+              :comparisonOperator "<=" .
+
+:condDDnorth rdf:type owl:NamedIndividual , :CompositeCondition ;
+             :hasLogicalOperator :OR ;
+             :hasSubCondition :condDirGt315 , :condDirLe45 .
+
+:condDDeast rdf:type owl:NamedIndividual , :CompositeCondition ;
+            :hasLogicalOperator :AND ;
+            :hasSubCondition :condDirGt45 , :condDirLe135 .
+
+:condDDsouth rdf:type owl:NamedIndividual , :CompositeCondition ;
+             :hasLogicalOperator :AND ;
+             :hasSubCondition :condDirGt135 , :condDirLe225 .
+
+:condDDwest rdf:type owl:NamedIndividual , :CompositeCondition ;
+            :hasLogicalOperator :AND ;
+            :hasSubCondition :condDirGt225 , :condDirLe315 .
+
+
+#################################################################
+#    Computations
+#################################################################
+
+:fgComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+               :consumesVariable :sfcWind ;
+               :usesAggregationFunction :mean .
+
+:fxxComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                :consumesVariable :sfcWindmax ;
+                :usesAggregationFunction :maximum .
+
+:fg6BftComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                   :consumesVariable :sfcWind ;
+                   :hasCondition :condWind6Bft ;
+                   :usesAggregationFunction :count .
+
+:fgcalmComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                   :consumesVariable :sfcWind ;
+                   :hasCondition :condWindCalm ;
+                   :usesAggregationFunction :count .
+
+:ddnorthComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                    :consumesVariable :windDir ;
+                    :hasCondition :condDDnorth ;
+                    :usesAggregationFunction :count .
+
+:ddeastComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                   :consumesVariable :windDir ;
+                   :hasCondition :condDDeast ;
+                   :usesAggregationFunction :count .
+
+:ddsouthComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                    :consumesVariable :windDir ;
+                    :hasCondition :condDDsouth ;
+                    :usesAggregationFunction :count .
+
+:ddwestComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                   :consumesVariable :windDir ;
+                   :hasCondition :condDDwest ;
+                   :usesAggregationFunction :count .
+
+
+#################################################################
+#    Wind Indicators
+#################################################################
+
+:FG rdf:type owl:NamedIndividual , :Indicator ;
+    :definedByComputation :fgComputation ;
+    :hasInputVariable :sfcWind ;
+    :hasUnit :m_s-1 ;
+    rdfs:comment "Mean of daily mean wind speed." ;
+    rdfs:label "Mean Wind Speed (FG)" .
+
+:FXx rdf:type owl:NamedIndividual , :Indicator ;
+     :definedByComputation :fxxComputation ;
+     :hasInputVariable :sfcWindmax ;
+     :hasUnit :m_s-1 ;
+     rdfs:comment "Maximum value of daily maximum wind gust." ;
+     rdfs:label "Max Wind Gust (FXx)" .
+
+:FG6Bft rdf:type owl:NamedIndividual , :Indicator ;
+        :definedByComputation :fg6BftComputation ;
+        :hasInputVariable :sfcWind ;
+        :hasUnit :days ;
+        rdfs:comment "Days with daily averaged wind >= 6 Bft (10.8 m s-1)." ;
+        rdfs:label "Strong Wind Days >=6 Bft (FG6Bft)" .
+
+:FGcalm rdf:type owl:NamedIndividual , :Indicator ;
+        :definedByComputation :fgcalmComputation ;
+        :hasInputVariable :sfcWind ;
+        :hasUnit :days ;
+        rdfs:comment "Calm days with daily averaged wind <= 2 m s-1." ;
+        rdfs:label "Calm Wind Days (FGcalm)" .
+
+:DDnorth rdf:type owl:NamedIndividual , :Indicator ;
+         :definedByComputation :ddnorthComputation ;
+         :hasInputVariable :windDir ;
+         :hasUnit :days ;
+         rdfs:comment "Days with northerly winds (DD > 315 or DD <= 45 degrees)." ;
+         rdfs:label "Northerly Wind Days (DDnorth)" .
+
+:DDeast rdf:type owl:NamedIndividual , :Indicator ;
+        :definedByComputation :ddeastComputation ;
+        :hasInputVariable :windDir ;
+        :hasUnit :days ;
+        rdfs:comment "Days with easterly winds (45 < DD <= 135 degrees)." ;
+        rdfs:label "Easterly Wind Days (DDeast)" .
+
+:DDsouth rdf:type owl:NamedIndividual , :Indicator ;
+         :definedByComputation :ddsouthComputation ;
+         :hasInputVariable :windDir ;
+         :hasUnit :days ;
+         rdfs:comment "Days with southerly winds (135 < DD <= 225 degrees)." ;
+         rdfs:label "Southerly Wind Days (DDsouth)" .
+
+:DDwest rdf:type owl:NamedIndividual , :Indicator ;
+        :definedByComputation :ddwestComputation ;
+        :hasInputVariable :windDir ;
+        :hasUnit :days ;
+        rdfs:comment "Days with westerly winds (225 < DD <= 315 degrees)." ;
+        rdfs:label "Westerly Wind Days (DDwest)" .

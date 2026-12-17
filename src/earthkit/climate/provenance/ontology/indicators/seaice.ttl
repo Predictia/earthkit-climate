@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: 2026 European Centre for Medium-Range Weather Forecasts (ECMWF)
+# SPDX-License-Identifier: Apache-2.0
+
+@prefix : <http://w3id.org/c3s/wpd-provenance#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <http://w3id.org/c3s/wpd-provenance#> .
+
+<http://w3id.org/c3s/wpd-provenance#SeaIceIndicators> rdf:type owl:Ontology ;
+                                                      owl:imports <http://w3id.org/c3s/wpd-provenance#ClimateIndexOntology> ,
+                                                                  <http://w3id.org/c3s/wpd-provenance#ClimateVocabulary> ;
+                                                      rdfs:comment "Sea-ice climate indicator individuals." ;
+                                                      rdfs:label "Sea Ice Climate Indicators" .
+
+#################################################################
+#    Thresholds & Conditions
+#################################################################
+
+:seaIceExtentThreshold rdf:type owl:NamedIndividual , :Threshold ;
+                       :hasUnit :percent ;
+                       :thresholdValue 15.0 .
+
+:condSeaIceExtent rdf:type owl:NamedIndividual , :AtomicCondition ;
+                  :appliesToVariable :siconc ;
+                  :usesThreshold :seaIceExtentThreshold ;
+                  :comparisonOperator ">=" .
+
+
+#################################################################
+#    Computations
+#################################################################
+
+:seaIceAreaComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                       :consumesVariable :siconc ;
+                       :usesAggregationFunction :sum .
+
+:seaIceExtentComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                         :consumesVariable :siconc ;
+                         :hasCondition :condSeaIceExtent ;
+                         :usesAggregationFunction :sum .
+
+
+#################################################################
+#    Sea Ice Indicators
+#################################################################
+
+:SeaIceArea rdf:type owl:NamedIndividual , :Indicator ;
+            :definedByComputation :seaIceAreaComputation ;
+            :hasInputVariable :siconc ;
+            :hasUnit :km2 ;
+            rdfs:comment "Total sea ice area integrated over grid cells." ;
+            rdfs:label "Sea Ice Area" .
+
+:SeaIceExtent rdf:type owl:NamedIndividual , :Indicator ;
+              :definedByComputation :seaIceExtentComputation ;
+              :hasInputVariable :siconc ;
+              :hasUnit :km2 ;
+              rdfs:comment "Total area of grid cells with sea ice concentration >= 15%." ;
+              rdfs:label "Sea Ice Extent" .

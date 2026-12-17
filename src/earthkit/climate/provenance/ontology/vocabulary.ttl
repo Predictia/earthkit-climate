@@ -18,39 +18,49 @@
 #    Units
 #################################################################
 
-###  http://w3id.org/c3s/wpd-provenance#days
-:days rdf:type owl:NamedIndividual ,
-               :Unit ;
+:cm rdf:type owl:NamedIndividual , :Unit ;
+    rdfs:label "centimeter" .
+
+:days rdf:type owl:NamedIndividual , :Unit ;
       rdfs:label "days" .
 
-
-###  http://w3id.org/c3s/wpd-provenance#degC
-:degC rdf:type owl:NamedIndividual ,
-               :Unit ;
+:degC rdf:type owl:NamedIndividual , :Unit ;
       rdfs:label "degree Celsius" .
 
+:degC_day rdf:type owl:NamedIndividual , :Unit ;
+          rdfs:label "degree Celsius day" .
 
-###  http://w3id.org/c3s/wpd-provenance#events
-:events rdf:type owl:NamedIndividual ,
-                 :Unit ;
+:degrees rdf:type owl:NamedIndividual , :Unit ;
+         rdfs:label "degrees" .
+
+:dimensionless rdf:type owl:NamedIndividual , :Unit ;
+               rdfs:label "dimensionless" .
+
+:events rdf:type owl:NamedIndividual , :Unit ;
         rdfs:label "events" .
 
+:hPa rdf:type owl:NamedIndividual , :Unit ;
+     rdfs:label "hectopascal" .
 
-###  http://w3id.org/c3s/wpd-provenance#K
-:K rdf:type owl:NamedIndividual ,
-            :Unit ;
+:hours rdf:type owl:NamedIndividual , :Unit ;
+       rdfs:label "hours" .
+
+:K rdf:type owl:NamedIndividual , :Unit ;
    rdfs:label "kelvin" .
 
+:km2 rdf:type owl:NamedIndividual , :Unit ;
+     rdfs:label "square kilometer" .
 
-###  http://w3id.org/c3s/wpd-provenance#mm
-:mm rdf:type owl:NamedIndividual ,
-             :Unit ;
+:m_s-1 rdf:type owl:NamedIndividual , :Unit ;
+       rdfs:label "meters per second" .
+
+:mm rdf:type owl:NamedIndividual , :Unit ;
     rdfs:label "millimeter" .
 
+:mm_day rdf:type owl:NamedIndividual , :Unit ;
+        rdfs:label "millimeter per day" .
 
-###  http://w3id.org/c3s/wpd-provenance#percent
-:percent rdf:type owl:NamedIndividual ,
-                  :Unit ;
+:percent rdf:type owl:NamedIndividual , :Unit ;
          rdfs:label "percent" .
 
 
@@ -58,50 +68,71 @@
 #    Standard Climate Variables
 #################################################################
 
-###  http://w3id.org/c3s/wpd-provenance#pr
-:pr rdf:type owl:NamedIndividual ,
-             :Variable ;
+:hurs rdf:type owl:NamedIndividual , :Variable ;
+      :hasUnit :percent ;
+      :standardName "relative_humidity" ;
+      rdfs:label "Near-Surface Relative Humidity" .
+
+:pr rdf:type owl:NamedIndividual , :Variable ;
     :hasUnit :mm ;
     :standardName "precipitation_flux" ;
     rdfs:label "Daily Precipitation" .
 
+:psl rdf:type owl:NamedIndividual , :Variable ;
+     :hasUnit :hPa ;
+     :standardName "air_pressure_at_mean_sea_level" ;
+     rdfs:label "Sea Level Pressure" .
 
-###  http://w3id.org/c3s/wpd-provenance#sfcWind
-:sfcWind rdf:type owl:NamedIndividual ,
-                  :Variable ;
+:sfcWind rdf:type owl:NamedIndividual , :Variable ;
+         :hasUnit :m_s-1 ;
          :standardName "wind_speed" ;
          rdfs:label "Near-Surface Wind Speed" .
 
+:sfcWindmax rdf:type owl:NamedIndividual , :Variable ;
+            :hasUnit :m_s-1 ;
+            :standardName "wind_speed_of_gust" ;
+            rdfs:label "Daily Maximum Wind Gust" .
 
-###  http://w3id.org/c3s/wpd-provenance#tas
-:tas rdf:type owl:NamedIndividual ,
-              :Variable ;
+:siconc rdf:type owl:NamedIndividual , :Variable ;
+        :hasUnit :percent ;
+        :standardName "sea_ice_area_fraction" ;
+        rdfs:label "Sea Ice Concentration" .
+
+:snd rdf:type owl:NamedIndividual , :Variable ;
+     :hasUnit :cm ;
+     :standardName "surface_snow_thickness" ;
+     rdfs:label "Snow Depth" .
+
+:sund rdf:type owl:NamedIndividual , :Variable ;
+      :hasUnit :hours ;
+      :standardName "duration_of_sunshine" ;
+      rdfs:label "Sunshine Duration" .
+
+:tas rdf:type owl:NamedIndividual , :Variable ;
      :hasUnit :degC ;
      :standardName "air_temperature" ;
      rdfs:label "Daily Mean Temperature" .
 
-
-###  http://w3id.org/c3s/wpd-provenance#tasmax
-:tasmax rdf:type owl:NamedIndividual ,
-                 :Variable ;
+:tasmax rdf:type owl:NamedIndividual , :Variable ;
         :hasUnit :degC ;
         :standardName "air_temperature" ;
         rdfs:label "Daily Maximum Temperature" .
 
-
-###  http://w3id.org/c3s/wpd-provenance#tasmin
-:tasmin rdf:type owl:NamedIndividual ,
-                 :Variable ;
+:tasmin rdf:type owl:NamedIndividual , :Variable ;
         :hasUnit :degC ;
         :standardName "air_temperature" ;
         rdfs:label "Daily Minimum Temperature" .
+
+:windDir rdf:type owl:NamedIndividual , :Variable ;
+         :hasUnit :degrees ;
+         :standardName "wind_from_direction" ;
+         rdfs:label "Near-Surface Wind Direction" .
 
 
 #################################################################
 #    Reference Time Periods
 #################################################################
 
-###  http://w3id.org/c3s/wpd-provenance#baseline1961_1990
 :baseline1961_1990 rdf:type owl:NamedIndividual ,
                             :TimePeriod ;
                    :endDate "1990-12-31"^^xsd:date ;

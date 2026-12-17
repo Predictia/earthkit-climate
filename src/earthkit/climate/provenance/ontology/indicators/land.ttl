@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: 2026 European Centre for Medium-Range Weather Forecasts (ECMWF)
+# SPDX-License-Identifier: Apache-2.0
+
+@prefix : <http://w3id.org/c3s/wpd-provenance#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <http://w3id.org/c3s/wpd-provenance#> .
+
+<http://w3id.org/c3s/wpd-provenance#LandIndicators> rdf:type owl:Ontology ;
+                                                    owl:imports <http://w3id.org/c3s/wpd-provenance#ClimateIndexOntology> ,
+                                                                <http://w3id.org/c3s/wpd-provenance#ClimateVocabulary> ;
+                                                    rdfs:comment "Land and snow-depth climate indicator individuals." ;
+                                                    rdfs:label "Land Climate Indicators" .
+
+#################################################################
+#    Thresholds & Conditions
+#################################################################
+
+:sd1Threshold rdf:type owl:NamedIndividual , :Threshold ;
+              :hasUnit :cm ;
+              :thresholdValue 1.0 .
+
+:sd5Threshold rdf:type owl:NamedIndividual , :Threshold ;
+              :hasUnit :cm ;
+              :thresholdValue 5.0 .
+
+:sd50Threshold rdf:type owl:NamedIndividual , :Threshold ;
+               :hasUnit :cm ;
+               :thresholdValue 50.0 .
+
+:condSD1 rdf:type owl:NamedIndividual , :AtomicCondition ;
+         :appliesToVariable :snd ;
+         :usesThreshold :sd1Threshold ;
+         :comparisonOperator ">=" .
+
+:condSD5 rdf:type owl:NamedIndividual , :AtomicCondition ;
+         :appliesToVariable :snd ;
+         :usesThreshold :sd5Threshold ;
+         :comparisonOperator ">=" .
+
+:condSD50 rdf:type owl:NamedIndividual , :AtomicCondition ;
+          :appliesToVariable :snd ;
+          :usesThreshold :sd50Threshold ;
+          :comparisonOperator ">=" .
+
+
+#################################################################
+#    Computations
+#################################################################
+
+:sdComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+               :consumesVariable :snd ;
+               :usesAggregationFunction :mean .
+
+:sd1Computation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                :consumesVariable :snd ;
+                :hasCondition :condSD1 ;
+                :usesAggregationFunction :count .
+
+:sd5cmComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                  :consumesVariable :snd ;
+                  :hasCondition :condSD5 ;
+                  :usesAggregationFunction :count .
+
+:sd50cmComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                   :consumesVariable :snd ;
+                   :hasCondition :condSD50 ;
+                   :usesAggregationFunction :count .
+
+
+#################################################################
+#    Land / Snow Indicators
+#################################################################
+
+:SD rdf:type owl:NamedIndividual , :Indicator ;
+    :definedByComputation :sdComputation ;
+    :hasInputVariable :snd ;
+    :hasUnit :cm ;
+    rdfs:comment "Mean of daily snow depth." ;
+    rdfs:label "Mean Snow Depth (SD)" .
+
+:SD1 rdf:type owl:NamedIndividual , :Indicator ;
+     :definedByComputation :sd1Computation ;
+     :hasInputVariable :snd ;
+     :hasUnit :days ;
+     rdfs:comment "Snow days with snow depth >= 1 cm." ;
+     rdfs:label "Snow Days >=1 cm (SD1)" .
+
+:SD5cm rdf:type owl:NamedIndividual , :Indicator ;
+       :definedByComputation :sd5cmComputation ;
+       :hasInputVariable :snd ;
+       :hasUnit :days ;
+       rdfs:comment "Number of days with snow depth >= 5 cm." ;
+       rdfs:label "Snow Days >=5 cm (SD5cm)" .
+
+:SD50cm rdf:type owl:NamedIndividual , :Indicator ;
+        :definedByComputation :sd50cmComputation ;
+        :hasInputVariable :snd ;
+        :hasUnit :days ;
+        rdfs:comment "Number of days with snow depth >= 50 cm." ;
+        rdfs:label "Snow Days >=50 cm (SD50cm)" .

@@ -19,67 +19,259 @@
 #    Thresholds & Conditions
 #################################################################
 
-###  http://w3id.org/c3s/wpd-provenance#frostThreshold
-:frostThreshold rdf:type owl:NamedIndividual ,
-                         :Threshold ;
+:frostThreshold rdf:type owl:NamedIndividual , :Threshold ;
                 :hasUnit :degC ;
                 :thresholdValue 0.0 .
 
-
-###  http://w3id.org/c3s/wpd-provenance#summerDayThreshold
-:summerDayThreshold rdf:type owl:NamedIndividual ,
-                             :Threshold ;
+:summerDayThreshold rdf:type owl:NamedIndividual , :Threshold ;
                     :hasUnit :degC ;
                     :thresholdValue 25.0 .
 
+:tropicalNightThreshold rdf:type owl:NamedIndividual , :Threshold ;
+                        :hasUnit :degC ;
+                        :thresholdValue 20.0 .
 
-###  http://w3id.org/c3s/wpd-provenance#tx90pThreshold
-:tx90pThreshold rdf:type owl:NamedIndividual ,
-                         :Threshold ;
+:gd4Threshold rdf:type owl:NamedIndividual , :Threshold ;
+              :hasUnit :degC ;
+              :thresholdValue 4.0 .
+
+:hd17Threshold rdf:type owl:NamedIndividual , :Threshold ;
+               :hasUnit :degC ;
+               :thresholdValue 17.0 .
+
+:gslThreshold rdf:type owl:NamedIndividual , :Threshold ;
+              :hasUnit :degC ;
+              :thresholdValue 5.0 .
+
+:tg10pThreshold rdf:type owl:NamedIndividual , :Threshold ;
+                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :hasUnit :degC ;
+                :thresholdValue 10 .
+
+:tg90pThreshold rdf:type owl:NamedIndividual , :Threshold ;
                 :dependsOnReferencePeriod :baseline1961_1990 ;
                 :hasUnit :degC ;
                 :thresholdValue 90 .
 
+:tn10pThreshold rdf:type owl:NamedIndividual , :Threshold ;
+                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :hasUnit :degC ;
+                :thresholdValue 10 .
 
-###  http://w3id.org/c3s/wpd-provenance#condFrostDay
-:condFrostDay rdf:type owl:NamedIndividual ,
-                       :AtomicCondition ;
+:tn90pThreshold rdf:type owl:NamedIndividual , :Threshold ;
+                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :hasUnit :degC ;
+                :thresholdValue 90 .
+
+:tx10pThreshold rdf:type owl:NamedIndividual , :Threshold ;
+                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :hasUnit :degC ;
+                :thresholdValue 10 .
+
+:tx90pThreshold rdf:type owl:NamedIndividual , :Threshold ;
+                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :hasUnit :degC ;
+                :thresholdValue 90 .
+
+:condFrostDay rdf:type owl:NamedIndividual , :AtomicCondition ;
               :appliesToVariable :tasmin ;
               :usesThreshold :frostThreshold ;
               :comparisonOperator "<" .
 
-
-###  http://w3id.org/c3s/wpd-provenance#condHotDay
-:condHotDay rdf:type owl:NamedIndividual ,
-                     :AtomicCondition ;
+:condIceDay rdf:type owl:NamedIndividual , :AtomicCondition ;
             :appliesToVariable :tasmax ;
-            :usesThreshold :tx90pThreshold ;
-            :comparisonOperator ">" .
+            :usesThreshold :frostThreshold ;
+            :comparisonOperator "<" .
 
-
-###  http://w3id.org/c3s/wpd-provenance#condSummerDay
-:condSummerDay rdf:type owl:NamedIndividual ,
-                        :AtomicCondition ;
+:condSummerDay rdf:type owl:NamedIndividual , :AtomicCondition ;
                :appliesToVariable :tasmax ;
                :usesThreshold :summerDayThreshold ;
                :comparisonOperator ">" .
+
+:condTropicalNight rdf:type owl:NamedIndividual , :AtomicCondition ;
+                   :appliesToVariable :tasmin ;
+                   :usesThreshold :tropicalNightThreshold ;
+                   :comparisonOperator ">" .
+
+:condGD4 rdf:type owl:NamedIndividual , :AtomicCondition ;
+         :appliesToVariable :tas ;
+         :usesThreshold :gd4Threshold ;
+         :comparisonOperator ">" .
+
+:condHD17 rdf:type owl:NamedIndividual , :AtomicCondition ;
+          :appliesToVariable :tas ;
+          :usesThreshold :hd17Threshold ;
+          :comparisonOperator "<" .
+
+:condGSL rdf:type owl:NamedIndividual , :AtomicCondition ;
+         :appliesToVariable :tas ;
+         :usesThreshold :gslThreshold ;
+         :comparisonOperator ">" .
+
+:condColdMeanDay rdf:type owl:NamedIndividual , :AtomicCondition ;
+                 :appliesToVariable :tas ;
+                 :usesThreshold :tg10pThreshold ;
+                 :comparisonOperator "<" .
+
+:condWarmMeanDay rdf:type owl:NamedIndividual , :AtomicCondition ;
+                 :appliesToVariable :tas ;
+                 :usesThreshold :tg90pThreshold ;
+                 :comparisonOperator ">" .
+
+:condColdNight rdf:type owl:NamedIndividual , :AtomicCondition ;
+               :appliesToVariable :tasmin ;
+               :usesThreshold :tn10pThreshold ;
+               :comparisonOperator "<" .
+
+:condWarmNight rdf:type owl:NamedIndividual , :AtomicCondition ;
+               :appliesToVariable :tasmin ;
+               :usesThreshold :tn90pThreshold ;
+               :comparisonOperator ">" .
+
+:condColdDay rdf:type owl:NamedIndividual , :AtomicCondition ;
+             :appliesToVariable :tasmax ;
+             :usesThreshold :tx10pThreshold ;
+             :comparisonOperator "<" .
+
+:condHotDay rdf:type owl:NamedIndividual , :AtomicCondition ;
+            :appliesToVariable :tasmax ;
+            :usesThreshold :tx90pThreshold ;
+            :comparisonOperator ">" .
 
 
 #################################################################
 #    Computations
 #################################################################
 
-###  http://w3id.org/c3s/wpd-provenance#frostDaysComputation
-:frostDaysComputation rdf:type owl:NamedIndividual ,
-                               :AggregationComputation ;
+:tgComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+               :consumesVariable :tas ;
+               :usesAggregationFunction :mean .
+
+:tnComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+               :consumesVariable :tasmin ;
+               :usesAggregationFunction :mean .
+
+:txComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+               :consumesVariable :tasmax ;
+               :usesAggregationFunction :mean .
+
+:txxComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                :consumesVariable :tasmax ;
+                :usesAggregationFunction :maximum .
+
+:tnxComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                :consumesVariable :tasmin ;
+                :usesAggregationFunction :maximum .
+
+:txnComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                :consumesVariable :tasmax ;
+                :usesAggregationFunction :minimum .
+
+:tnnComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                :consumesVariable :tasmin ;
+                :usesAggregationFunction :minimum .
+
+:dtrComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                :consumesVariable :tasmax , :tasmin ;
+                :usesAggregationFunction :mean .
+
+:etrComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                :consumesVariable :tasmax , :tasmin ;
+                :usesAggregationFunction :maximum .
+
+:vdtrComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                 :consumesVariable :tasmax , :tasmin ;
+                 :usesAggregationFunction :mean .
+
+:frostDaysComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
                       :consumesVariable :tasmin ;
                       :hasCondition :condFrostDay ;
                       :usesAggregationFunction :count .
 
+:iceDaysComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                    :consumesVariable :tasmax ;
+                    :hasCondition :condIceDay ;
+                    :usesAggregationFunction :count .
 
-###  http://w3id.org/c3s/wpd-provenance#heatwaveDetection
-:heatwaveDetection rdf:type owl:NamedIndividual ,
-                            :EventDetectionComputation ;
+:summerDaysComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                       :consumesVariable :tasmax ;
+                       :hasCondition :condSummerDay ;
+                       :usesAggregationFunction :count .
+
+:tropicalNightsComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                           :consumesVariable :tasmin ;
+                           :hasCondition :condTropicalNight ;
+                           :usesAggregationFunction :count .
+
+:gd4Computation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                :consumesVariable :tas ;
+                :hasCondition :condGD4 ;
+                :usesAggregationFunction :sum .
+
+:hd17Computation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                 :consumesVariable :tas ;
+                 :hasCondition :condHD17 ;
+                 :usesAggregationFunction :sum .
+
+:cfdComputation rdf:type owl:NamedIndividual , :DurationComputation ;
+                :consumesVariable :tasmin ;
+                :hasCondition :condFrostDay ;
+                :minimumDuration 1 .
+
+:csuComputation rdf:type owl:NamedIndividual , :DurationComputation ;
+                :consumesVariable :tasmax ;
+                :hasCondition :condSummerDay ;
+                :minimumDuration 1 .
+
+:gslComputation rdf:type owl:NamedIndividual , :DurationComputation ;
+                :consumesVariable :tas ;
+                :hasCondition :condGSL ;
+                :minimumDuration 6 .
+
+:tg10pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
+                  :consumesVariable :tas ;
+                  :hasCondition :condColdMeanDay ;
+                  :hasReferencePeriod :baseline1961_1990 ;
+                  :percentileValue 10 .
+
+:tg90pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
+                  :consumesVariable :tas ;
+                  :hasCondition :condWarmMeanDay ;
+                  :hasReferencePeriod :baseline1961_1990 ;
+                  :percentileValue 90 .
+
+:tn10pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
+                  :consumesVariable :tasmin ;
+                  :hasCondition :condColdNight ;
+                  :hasReferencePeriod :baseline1961_1990 ;
+                  :percentileValue 10 .
+
+:tn90pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
+                  :consumesVariable :tasmin ;
+                  :hasCondition :condWarmNight ;
+                  :hasReferencePeriod :baseline1961_1990 ;
+                  :percentileValue 90 .
+
+:tx10pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
+                  :consumesVariable :tasmax ;
+                  :hasCondition :condColdDay ;
+                  :hasReferencePeriod :baseline1961_1990 ;
+                  :percentileValue 10 .
+
+:tx90pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
+                  :consumesVariable :tasmax ;
+                  :hasCondition :condHotDay ;
+                  :hasReferencePeriod :baseline1961_1990 ;
+                  :percentileValue 90 .
+
+:csdiDetection rdf:type owl:NamedIndividual , :EventDetectionComputation ;
+               :consumesVariable :tasmin ;
+               :hasCondition :condColdNight ;
+               :hasReferencePeriod :baseline1961_1990 ;
+               :interruptionTolerance 0 ;
+               :minimumDuration 6 .
+
+:heatwaveDetection rdf:type owl:NamedIndividual , :EventDetectionComputation ;
                    :consumesVariable :tasmax ;
                    :hasCondition :condHotDay ;
                    :hasReferencePeriod :baseline1961_1990 ;
@@ -87,62 +279,195 @@
                    :minimumDuration 6 .
 
 
-###  http://w3id.org/c3s/wpd-provenance#summerDaysComputation
-:summerDaysComputation rdf:type owl:NamedIndividual ,
-                                :AggregationComputation ;
-                       :consumesVariable :tasmax ;
-                       :hasCondition :condSummerDay ;
-                       :usesAggregationFunction :count .
-
-
-###  http://w3id.org/c3s/wpd-provenance#tx90pComputation
-:tx90pComputation rdf:type owl:NamedIndividual ,
-                           :PercentileComputation ;
-                  :consumesVariable :tasmax ;
-                  :hasCondition :condHotDay ;
-                  :hasReferencePeriod :baseline1961_1990 ;
-                  :percentileValue 90 .
-
-
 #################################################################
 #    Temperature Indicators
 #################################################################
 
-###  http://w3id.org/c3s/wpd-provenance#FrostDays
-:FrostDays rdf:type owl:NamedIndividual ,
-                    :Indicator ;
+:TG rdf:type owl:NamedIndividual , :Indicator ;
+    :definedByComputation :tgComputation ;
+    :hasInputVariable :tas ;
+    :hasUnit :degC ;
+    rdfs:comment "Mean of daily mean temperature." ;
+    rdfs:label "Mean Temperature (TG)" .
+
+:TN rdf:type owl:NamedIndividual , :Indicator ;
+    :definedByComputation :tnComputation ;
+    :hasInputVariable :tasmin ;
+    :hasUnit :degC ;
+    rdfs:comment "Mean of daily minimum temperature." ;
+    rdfs:label "Mean Minimum Temperature (TN)" .
+
+:TX rdf:type owl:NamedIndividual , :Indicator ;
+    :definedByComputation :txComputation ;
+    :hasInputVariable :tasmax ;
+    :hasUnit :degC ;
+    rdfs:comment "Mean of daily maximum temperature." ;
+    rdfs:label "Mean Maximum Temperature (TX)" .
+
+:TXx rdf:type owl:NamedIndividual , :Indicator ;
+     :definedByComputation :txxComputation ;
+     :hasInputVariable :tasmax ;
+     :hasUnit :degC ;
+     rdfs:comment "Maximum daily maximum temperature." ;
+     rdfs:label "Max Tmax (TXx)" .
+
+:TNx rdf:type owl:NamedIndividual , :Indicator ;
+     :definedByComputation :tnxComputation ;
+     :hasInputVariable :tasmin ;
+     :hasUnit :degC ;
+     rdfs:comment "Maximum daily minimum temperature." ;
+     rdfs:label "Max Tmin (TNx)" .
+
+:TXn rdf:type owl:NamedIndividual , :Indicator ;
+     :definedByComputation :txnComputation ;
+     :hasInputVariable :tasmax ;
+     :hasUnit :degC ;
+     rdfs:comment "Minimum daily maximum temperature." ;
+     rdfs:label "Min Tmax (TXn)" .
+
+:TNn rdf:type owl:NamedIndividual , :Indicator ;
+     :definedByComputation :tnnComputation ;
+     :hasInputVariable :tasmin ;
+     :hasUnit :degC ;
+     rdfs:comment "Minimum daily minimum temperature." ;
+     rdfs:label "Min Tmin (TNn)" .
+
+:DTR rdf:type owl:NamedIndividual , :Indicator ;
+     :definedByComputation :dtrComputation ;
+     :hasInputVariable :tasmax , :tasmin ;
+     :hasUnit :degC ;
+     rdfs:comment "Mean diurnal temperature range (Tmax - Tmin)." ;
+     rdfs:label "Diurnal Temperature Range (DTR)" .
+
+:ETR rdf:type owl:NamedIndividual , :Indicator ;
+     :definedByComputation :etrComputation ;
+     :hasInputVariable :tasmax , :tasmin ;
+     :hasUnit :degC ;
+     rdfs:comment "Intra-period extreme temperature range (TXx - TNn)." ;
+     rdfs:label "Extreme Temperature Range (ETR)" .
+
+:vDTR rdf:type owl:NamedIndividual , :Indicator ;
+      :definedByComputation :vdtrComputation ;
+      :hasInputVariable :tasmax , :tasmin ;
+      :hasUnit :degC ;
+      rdfs:comment "Mean day-to-day variation in diurnal temperature range." ;
+      rdfs:label "Day-to-Day DTR Variation (vDTR)" .
+
+:FrostDays rdf:type owl:NamedIndividual , :Indicator ;
            :definedByComputation :frostDaysComputation ;
            :hasInputVariable :tasmin ;
            :hasUnit :days ;
            rdfs:comment "Count of days when daily minimum temperature is below 0 degree Celsius." ;
-           rdfs:label "Frost Days" .
+           rdfs:label "Frost Days (FD)" .
 
+:IceDays rdf:type owl:NamedIndividual , :Indicator ;
+         :definedByComputation :iceDaysComputation ;
+         :hasInputVariable :tasmax ;
+         :hasUnit :days ;
+         rdfs:comment "Count of days when daily maximum temperature is below 0 degree Celsius." ;
+         rdfs:label "Ice Days (ID)" .
 
-###  http://w3id.org/c3s/wpd-provenance#HeatwaveIndex
-:HeatwaveIndex rdf:type owl:NamedIndividual ,
-                        :Indicator ;
-               :definedByComputation :heatwaveDetection ;
-               :hasInputVariable :tasmax ;
-               :hasUnit :days ;
-               rdfs:comment "Warm spell / heatwave duration index based on daily maximum temperature exceeding the 90th percentile for at least 6 consecutive days." ;
-               rdfs:label "Heatwave Index" .
-
-
-###  http://w3id.org/c3s/wpd-provenance#SummerDays
-:SummerDays rdf:type owl:NamedIndividual ,
-                     :Indicator ;
+:SummerDays rdf:type owl:NamedIndividual , :Indicator ;
             :definedByComputation :summerDaysComputation ;
             :hasInputVariable :tasmax ;
             :hasUnit :days ;
             rdfs:comment "Count of days when daily maximum temperature exceeds 25 degree Celsius." ;
-            rdfs:label "Summer Days" .
+            rdfs:label "Summer Days (SU)" .
 
+:TropicalNights rdf:type owl:NamedIndividual , :Indicator ;
+                :definedByComputation :tropicalNightsComputation ;
+                :hasInputVariable :tasmin ;
+                :hasUnit :days ;
+                rdfs:comment "Count of days when daily minimum temperature exceeds 20 degree Celsius." ;
+                rdfs:label "Tropical Nights (TR)" .
 
-###  http://w3id.org/c3s/wpd-provenance#TX90p
-:TX90p rdf:type owl:NamedIndividual ,
-                :Indicator ;
+:GD4 rdf:type owl:NamedIndividual , :Indicator ;
+     :definedByComputation :gd4Computation ;
+     :hasInputVariable :tas ;
+     :hasUnit :degC_day ;
+     rdfs:comment "Growing degree days: sum of Tmean - 4 C for days with Tmean > 4 C." ;
+     rdfs:label "Growing Degree Days >4C (GD4)" .
+
+:HD17 rdf:type owl:NamedIndividual , :Indicator ;
+      :definedByComputation :hd17Computation ;
+      :hasInputVariable :tas ;
+      :hasUnit :degC_day ;
+      rdfs:comment "Heating degree days: sum of 17 C - Tmean for days with Tmean < 17 C." ;
+      rdfs:label "Heating Degree Days <17C (HD17)" .
+
+:CFD rdf:type owl:NamedIndividual , :Indicator ;
+     :definedByComputation :cfdComputation ;
+     :hasInputVariable :tasmin ;
+     :hasUnit :days ;
+     rdfs:comment "Maximum number of consecutive frost days (Tmin < 0 C)." ;
+     rdfs:label "Consecutive Frost Days (CFD)" .
+
+:CSU rdf:type owl:NamedIndividual , :Indicator ;
+     :definedByComputation :csuComputation ;
+     :hasInputVariable :tasmax ;
+     :hasUnit :days ;
+     rdfs:comment "Maximum number of consecutive summer days (Tmax > 25 C)." ;
+     rdfs:label "Consecutive Summer Days (CSU)" .
+
+:GSL rdf:type owl:NamedIndividual , :Indicator ;
+     :definedByComputation :gslComputation ;
+     :hasInputVariable :tas ;
+     :hasUnit :days ;
+     rdfs:comment "Growing season length between first 6-day span with Tmean > 5 C and first 6-day span with Tmean < 5 C." ;
+     rdfs:label "Growing Season Length (GSL)" .
+
+:TG10p rdf:type owl:NamedIndividual , :Indicator ;
+       :definedByComputation :tg10pComputation ;
+       :hasInputVariable :tas ;
+       :hasUnit :percent ;
+       rdfs:comment "Percentage of days when daily mean temperature is below the 10th percentile." ;
+       rdfs:label "Cold Days Mean Temp (TG10p)" .
+
+:TG90p rdf:type owl:NamedIndividual , :Indicator ;
+       :definedByComputation :tg90pComputation ;
+       :hasInputVariable :tas ;
+       :hasUnit :percent ;
+       rdfs:comment "Percentage of days when daily mean temperature exceeds the 90th percentile." ;
+       rdfs:label "Warm Days Mean Temp (TG90p)" .
+
+:TN10p rdf:type owl:NamedIndividual , :Indicator ;
+       :definedByComputation :tn10pComputation ;
+       :hasInputVariable :tasmin ;
+       :hasUnit :percent ;
+       rdfs:comment "Percentage of days when daily minimum temperature is below the 10th percentile." ;
+       rdfs:label "Cold Nights (TN10p)" .
+
+:TN90p rdf:type owl:NamedIndividual , :Indicator ;
+       :definedByComputation :tn90pComputation ;
+       :hasInputVariable :tasmin ;
+       :hasUnit :percent ;
+       rdfs:comment "Percentage of days when daily minimum temperature exceeds the 90th percentile." ;
+       rdfs:label "Warm Nights (TN90p)" .
+
+:TX10p rdf:type owl:NamedIndividual , :Indicator ;
+       :definedByComputation :tx10pComputation ;
+       :hasInputVariable :tasmax ;
+       :hasUnit :percent ;
+       rdfs:comment "Percentage of days when daily maximum temperature is below the 10th percentile." ;
+       rdfs:label "Cool Days (TX10p)" .
+
+:TX90p rdf:type owl:NamedIndividual , :Indicator ;
        :definedByComputation :tx90pComputation ;
        :hasInputVariable :tasmax ;
        :hasUnit :percent ;
        rdfs:comment "Percentage of days when daily maximum temperature exceeds the 90th percentile of a reference period." ;
        rdfs:label "Warm Days (TX90p)" .
+
+:CSDI rdf:type owl:NamedIndividual , :Indicator ;
+      :definedByComputation :csdiDetection ;
+      :hasInputVariable :tasmin ;
+      :hasUnit :days ;
+      rdfs:comment "Cold spell duration index: days with at least 6 consecutive days where Tmin < 10th percentile." ;
+      rdfs:label "Cold Spell Duration Index (CSDI)" .
+
+:HeatwaveIndex rdf:type owl:NamedIndividual , :Indicator ;
+               :definedByComputation :heatwaveDetection ;
+               :hasInputVariable :tasmax ;
+               :hasUnit :days ;
+               rdfs:comment "Warm spell / heatwave duration index (WSDI) based on daily maximum temperature exceeding the 90th percentile for at least 6 consecutive days." ;
+               rdfs:label "Warm Spell / Heatwave Index (WSDI)" .

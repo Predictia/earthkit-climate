@@ -1,0 +1,171 @@
+# SPDX-FileCopyrightText: 2026 European Centre for Medium-Range Weather Forecasts (ECMWF)
+# SPDX-License-Identifier: Apache-2.0
+
+@prefix : <http://w3id.org/c3s/wpd-provenance#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <http://w3id.org/c3s/wpd-provenance#> .
+
+<http://w3id.org/c3s/wpd-provenance#CompoundIndicators> rdf:type owl:Ontology ;
+                                                        owl:imports <http://w3id.org/c3s/wpd-provenance#ClimateIndexOntology> ,
+                                                                    <http://w3id.org/c3s/wpd-provenance#ClimateVocabulary> ;
+                                                        rdfs:comment "Compound temperature-precipitation, pressure, humidity, and sunshine indicators." ;
+                                                        rdfs:label "Compound and Surface Climate Indicators" .
+
+#################################################################
+#    Thresholds & Conditions
+#################################################################
+
+:tg25pThreshold rdf:type owl:NamedIndividual , :Threshold ;
+                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :hasUnit :degC ;
+                :thresholdValue 25 .
+
+:tg75pThreshold rdf:type owl:NamedIndividual , :Threshold ;
+                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :hasUnit :degC ;
+                :thresholdValue 75 .
+
+:rr25pThreshold rdf:type owl:NamedIndividual , :Threshold ;
+                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :hasUnit :mm ;
+                :thresholdValue 25 .
+
+:rr75pThreshold rdf:type owl:NamedIndividual , :Threshold ;
+                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :hasUnit :mm ;
+                :thresholdValue 75 .
+
+:condTGLt25p rdf:type owl:NamedIndividual , :AtomicCondition ;
+             :appliesToVariable :tas ;
+             :usesThreshold :tg25pThreshold ;
+             :comparisonOperator "<" .
+
+:condTGGt75p rdf:type owl:NamedIndividual , :AtomicCondition ;
+             :appliesToVariable :tas ;
+             :usesThreshold :tg75pThreshold ;
+             :comparisonOperator ">" .
+
+:condRRLt25p rdf:type owl:NamedIndividual , :AtomicCondition ;
+             :appliesToVariable :pr ;
+             :usesThreshold :rr25pThreshold ;
+             :comparisonOperator "<" .
+
+:condRRGt75p rdf:type owl:NamedIndividual , :AtomicCondition ;
+             :appliesToVariable :pr ;
+             :usesThreshold :rr75pThreshold ;
+             :comparisonOperator ">" .
+
+:condCD rdf:type owl:NamedIndividual , :CompositeCondition ;
+        :hasLogicalOperator :AND ;
+        :hasSubCondition :condTGLt25p , :condRRLt25p .
+
+:condCW rdf:type owl:NamedIndividual , :CompositeCondition ;
+        :hasLogicalOperator :AND ;
+        :hasSubCondition :condTGLt25p , :condRRGt75p .
+
+:condWD rdf:type owl:NamedIndividual , :CompositeCondition ;
+        :hasLogicalOperator :AND ;
+        :hasSubCondition :condTGGt75p , :condRRLt25p .
+
+:condWW rdf:type owl:NamedIndividual , :CompositeCondition ;
+        :hasLogicalOperator :AND ;
+        :hasSubCondition :condTGGt75p , :condRRGt75p .
+
+
+#################################################################
+#    Computations
+#################################################################
+
+:cdComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
+               :consumesVariable :tas , :pr ;
+               :hasCondition :condCD ;
+               :hasReferencePeriod :baseline1961_1990 ;
+               :percentileValue 25 .
+
+:cwComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
+               :consumesVariable :tas , :pr ;
+               :hasCondition :condCW ;
+               :hasReferencePeriod :baseline1961_1990 ;
+               :percentileValue 75 .
+
+:wdComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
+               :consumesVariable :tas , :pr ;
+               :hasCondition :condWD ;
+               :hasReferencePeriod :baseline1961_1990 ;
+               :percentileValue 75 .
+
+:wwComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
+               :consumesVariable :tas , :pr ;
+               :hasCondition :condWW ;
+               :hasReferencePeriod :baseline1961_1990 ;
+               :percentileValue 75 .
+
+:ppComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+               :consumesVariable :psl ;
+               :usesAggregationFunction :mean .
+
+:rhComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+               :consumesVariable :hurs ;
+               :usesAggregationFunction :mean .
+
+:ssComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+               :consumesVariable :sund ;
+               :usesAggregationFunction :sum .
+
+
+#################################################################
+#    Compound & Surface Indicators
+#################################################################
+
+:CD rdf:type owl:NamedIndividual , :Indicator ;
+    :definedByComputation :cdComputation ;
+    :hasInputVariable :tas , :pr ;
+    :hasUnit :days ;
+    rdfs:comment "Cold and dry days (Tmean < 25th percentile and Precip < 25th percentile)." ;
+    rdfs:label "Cold/Dry Days (CD)" .
+
+:CW rdf:type owl:NamedIndividual , :Indicator ;
+    :definedByComputation :cwComputation ;
+    :hasInputVariable :tas , :pr ;
+    :hasUnit :days ;
+    rdfs:comment "Cold and wet days (Tmean < 25th percentile and Precip > 75th percentile)." ;
+    rdfs:label "Cold/Wet Days (CW)" .
+
+:WD rdf:type owl:NamedIndividual , :Indicator ;
+    :definedByComputation :wdComputation ;
+    :hasInputVariable :tas , :pr ;
+    :hasUnit :days ;
+    rdfs:comment "Warm and dry days (Tmean > 75th percentile and Precip < 25th percentile)." ;
+    rdfs:label "Warm/Dry Days (WD)" .
+
+:WW rdf:type owl:NamedIndividual , :Indicator ;
+    :definedByComputation :wwComputation ;
+    :hasInputVariable :tas , :pr ;
+    :hasUnit :days ;
+    rdfs:comment "Warm and wet days (Tmean > 75th percentile and Precip > 75th percentile)." ;
+    rdfs:label "Warm/Wet Days (WW)" .
+
+:PP rdf:type owl:NamedIndividual , :Indicator ;
+    :definedByComputation :ppComputation ;
+    :hasInputVariable :psl ;
+    :hasUnit :hPa ;
+    rdfs:comment "Mean of daily sea level pressure." ;
+    rdfs:label "Mean Sea Level Pressure (PP)" .
+
+:RH rdf:type owl:NamedIndividual , :Indicator ;
+    :definedByComputation :rhComputation ;
+    :hasInputVariable :hurs ;
+    :hasUnit :percent ;
+    rdfs:comment "Mean of daily relative humidity." ;
+    rdfs:label "Mean Relative Humidity (RH)" .
+
+:SS rdf:type owl:NamedIndividual , :Indicator ;
+    :definedByComputation :ssComputation ;
+    :hasInputVariable :sund ;
+    :hasUnit :hours ;
+    rdfs:comment "Total sunshine duration." ;
+    rdfs:label "Sunshine Duration (SS)" .

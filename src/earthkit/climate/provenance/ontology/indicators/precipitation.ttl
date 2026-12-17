@@ -19,59 +19,297 @@
 #    Thresholds & Conditions
 #################################################################
 
-###  http://w3id.org/c3s/wpd-provenance#dryDayThreshold
-:dryDayThreshold rdf:type owl:NamedIndividual ,
-                          :Threshold ;
+:dryDayThreshold rdf:type owl:NamedIndividual , :Threshold ;
                  :hasUnit :mm ;
                  :thresholdValue 1.0 .
 
+:wetDayThreshold rdf:type owl:NamedIndividual , :Threshold ;
+                 :hasUnit :mm ;
+                 :thresholdValue 1.0 .
 
-###  http://w3id.org/c3s/wpd-provenance#condDryDay
-:condDryDay rdf:type owl:NamedIndividual ,
-                     :AtomicCondition ;
+:heavyPrecipThreshold rdf:type owl:NamedIndividual , :Threshold ;
+                      :hasUnit :mm ;
+                      :thresholdValue 10.0 .
+
+:veryHeavyPrecipThreshold rdf:type owl:NamedIndividual , :Threshold ;
+                          :hasUnit :mm ;
+                          :thresholdValue 20.0 .
+
+:r75pThreshold rdf:type owl:NamedIndividual , :Threshold ;
+               :dependsOnReferencePeriod :baseline1961_1990 ;
+               :hasUnit :mm ;
+               :thresholdValue 75 .
+
+:r95pThreshold rdf:type owl:NamedIndividual , :Threshold ;
+               :dependsOnReferencePeriod :baseline1961_1990 ;
+               :hasUnit :mm ;
+               :thresholdValue 95 .
+
+:r99pThreshold rdf:type owl:NamedIndividual , :Threshold ;
+               :dependsOnReferencePeriod :baseline1961_1990 ;
+               :hasUnit :mm ;
+               :thresholdValue 99 .
+
+:condDryDay rdf:type owl:NamedIndividual , :AtomicCondition ;
             :appliesToVariable :pr ;
             :usesThreshold :dryDayThreshold ;
             :comparisonOperator "<" .
+
+:condWetDay rdf:type owl:NamedIndividual , :AtomicCondition ;
+            :appliesToVariable :pr ;
+            :usesThreshold :wetDayThreshold ;
+            :comparisonOperator ">=" .
+
+:condHeavyPrecip rdf:type owl:NamedIndividual , :AtomicCondition ;
+                 :appliesToVariable :pr ;
+                 :usesThreshold :heavyPrecipThreshold ;
+                 :comparisonOperator ">=" .
+
+:condVeryHeavyPrecip rdf:type owl:NamedIndividual , :AtomicCondition ;
+                     :appliesToVariable :pr ;
+                     :usesThreshold :veryHeavyPrecipThreshold ;
+                     :comparisonOperator ">=" .
+
+:condR75p rdf:type owl:NamedIndividual , :AtomicCondition ;
+          :appliesToVariable :pr ;
+          :usesThreshold :r75pThreshold ;
+          :comparisonOperator ">" .
+
+:condR95p rdf:type owl:NamedIndividual , :AtomicCondition ;
+          :appliesToVariable :pr ;
+          :usesThreshold :r95pThreshold ;
+          :comparisonOperator ">" .
+
+:condR99p rdf:type owl:NamedIndividual , :AtomicCondition ;
+          :appliesToVariable :pr ;
+          :usesThreshold :r99pThreshold ;
+          :comparisonOperator ">" .
 
 
 #################################################################
 #    Computations
 #################################################################
 
-###  http://w3id.org/c3s/wpd-provenance#cddComputation
-:cddComputation rdf:type owl:NamedIndividual ,
-                         :DurationComputation ;
+:rrComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+               :consumesVariable :pr ;
+               :usesAggregationFunction :sum .
+
+:rr1Computation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                :consumesVariable :pr ;
+                :hasCondition :condWetDay ;
+                :usesAggregationFunction :count .
+
+:prcptotComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                    :consumesVariable :pr ;
+                    :hasCondition :condWetDay ;
+                    :usesAggregationFunction :sum .
+
+:sdiiComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                 :consumesVariable :pr ;
+                 :hasCondition :condWetDay ;
+                 :usesAggregationFunction :mean .
+
+:rx1dayComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                   :consumesVariable :pr ;
+                   :usesAggregationFunction :maximum .
+
+:rx5dayComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                   :consumesVariable :pr ;
+                   :usesAggregationFunction :maximum .
+
+:r10mmComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                  :consumesVariable :pr ;
+                  :hasCondition :condHeavyPrecip ;
+                  :usesAggregationFunction :count .
+
+:r20mmComputation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                  :consumesVariable :pr ;
+                  :hasCondition :condVeryHeavyPrecip ;
+                  :usesAggregationFunction :count .
+
+:cddComputation rdf:type owl:NamedIndividual , :DurationComputation ;
                 :consumesVariable :pr ;
                 :hasCondition :condDryDay ;
                 :minimumDuration 1 .
 
+:cwdComputation rdf:type owl:NamedIndividual , :DurationComputation ;
+                :consumesVariable :pr ;
+                :hasCondition :condWetDay ;
+                :minimumDuration 1 .
 
-###  http://w3id.org/c3s/wpd-provenance#rx1dayComputation
-:rx1dayComputation rdf:type owl:NamedIndividual ,
-                            :AggregationComputation ;
-                   :consumesVariable :pr ;
-                   :usesAggregationFunction :maximum .
+:r75pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
+                 :consumesVariable :pr ;
+                 :hasCondition :condR75p ;
+                 :hasReferencePeriod :baseline1961_1990 ;
+                 :percentileValue 75 .
+
+:r75ptotComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
+                    :consumesVariable :pr ;
+                    :hasCondition :condR75p ;
+                    :hasReferencePeriod :baseline1961_1990 ;
+                    :percentileValue 75 .
+
+:r95pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
+                 :consumesVariable :pr ;
+                 :hasCondition :condR95p ;
+                 :hasReferencePeriod :baseline1961_1990 ;
+                 :percentileValue 95 .
+
+:r95ptotComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
+                    :consumesVariable :pr ;
+                    :hasCondition :condR95p ;
+                    :hasReferencePeriod :baseline1961_1990 ;
+                    :percentileValue 95 .
+
+:r99pComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
+                 :consumesVariable :pr ;
+                 :hasCondition :condR99p ;
+                 :hasReferencePeriod :baseline1961_1990 ;
+                 :percentileValue 99 .
+
+:r99ptotComputation rdf:type owl:NamedIndividual , :PercentileComputation ;
+                    :consumesVariable :pr ;
+                    :hasCondition :condR99p ;
+                    :hasReferencePeriod :baseline1961_1990 ;
+                    :percentileValue 99 .
+
+:spi3Computation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                 :consumesVariable :pr ;
+                 :hasReferencePeriod :baseline1961_1990 ;
+                 :usesAggregationFunction :sum .
+
+:spi6Computation rdf:type owl:NamedIndividual , :AggregationComputation ;
+                 :consumesVariable :pr ;
+                 :hasReferencePeriod :baseline1961_1990 ;
+                 :usesAggregationFunction :sum .
 
 
 #################################################################
 #    Precipitation Indicators
 #################################################################
 
-###  http://w3id.org/c3s/wpd-provenance#CDD
-:CDD rdf:type owl:NamedIndividual ,
-              :Indicator ;
-     :definedByComputation :cddComputation ;
+:RR rdf:type owl:NamedIndividual , :Indicator ;
+    :definedByComputation :rrComputation ;
+    :hasInputVariable :pr ;
+    :hasUnit :mm ;
+    rdfs:comment "Total precipitation sum." ;
+    rdfs:label "Precipitation Sum (RR)" .
+
+:RR1 rdf:type owl:NamedIndividual , :Indicator ;
+     :definedByComputation :rr1Computation ;
      :hasInputVariable :pr ;
      :hasUnit :days ;
-     rdfs:comment "Maximum length of dry spell: maximum number of consecutive days with daily precipitation < 1 mm." ;
-     rdfs:label "Consecutive Dry Days" .
+     rdfs:comment "Number of wet days (precipitation >= 1 mm)." ;
+     rdfs:label "Wet Days (RR1)" .
 
+:PRCPTOT rdf:type owl:NamedIndividual , :Indicator ;
+         :definedByComputation :prcptotComputation ;
+         :hasInputVariable :pr ;
+         :hasUnit :mm ;
+         rdfs:comment "Total precipitation during wet days (precipitation >= 1 mm)." ;
+         rdfs:label "Wet-Day Precipitation Total (PRCPTOT)" .
 
-###  http://w3id.org/c3s/wpd-provenance#RX1day
-:RX1day rdf:type owl:NamedIndividual ,
-                 :Indicator ;
+:SDII rdf:type owl:NamedIndividual , :Indicator ;
+      :definedByComputation :sdiiComputation ;
+      :hasInputVariable :pr ;
+      :hasUnit :mm_day ;
+      rdfs:comment "Simple daily intensity index: average precipitation on wet days (>= 1 mm)." ;
+      rdfs:label "Simple Daily Intensity Index (SDII)" .
+
+:RX1day rdf:type owl:NamedIndividual , :Indicator ;
         :definedByComputation :rx1dayComputation ;
         :hasInputVariable :pr ;
         :hasUnit :mm ;
         rdfs:comment "Maximum 1-day precipitation amount." ;
-        rdfs:label "Max 1-day Precipitation Amount" .
+        rdfs:label "Max 1-day Precipitation Amount (RX1day)" .
+
+:RX5day rdf:type owl:NamedIndividual , :Indicator ;
+        :definedByComputation :rx5dayComputation ;
+        :hasInputVariable :pr ;
+        :hasUnit :mm ;
+        rdfs:comment "Maximum consecutive 5-day precipitation amount." ;
+        rdfs:label "Max 5-day Precipitation Amount (RX5day)" .
+
+:R10mm rdf:type owl:NamedIndividual , :Indicator ;
+       :definedByComputation :r10mmComputation ;
+       :hasInputVariable :pr ;
+       :hasUnit :days ;
+       rdfs:comment "Number of heavy precipitation days (precipitation >= 10 mm)." ;
+       rdfs:label "Heavy Precipitation Days (R10mm)" .
+
+:R20mm rdf:type owl:NamedIndividual , :Indicator ;
+       :definedByComputation :r20mmComputation ;
+       :hasInputVariable :pr ;
+       :hasUnit :days ;
+       rdfs:comment "Number of very heavy precipitation days (precipitation >= 20 mm)." ;
+       rdfs:label "Very Heavy Precipitation Days (R20mm)" .
+
+:CDD rdf:type owl:NamedIndividual , :Indicator ;
+     :definedByComputation :cddComputation ;
+     :hasInputVariable :pr ;
+     :hasUnit :days ;
+     rdfs:comment "Maximum length of dry spell: maximum number of consecutive days with daily precipitation < 1 mm." ;
+     rdfs:label "Consecutive Dry Days (CDD)" .
+
+:CWD rdf:type owl:NamedIndividual , :Indicator ;
+     :definedByComputation :cwdComputation ;
+     :hasInputVariable :pr ;
+     :hasUnit :days ;
+     rdfs:comment "Maximum length of wet spell: maximum number of consecutive days with daily precipitation >= 1 mm." ;
+     rdfs:label "Consecutive Wet Days (CWD)" .
+
+:R75p rdf:type owl:NamedIndividual , :Indicator ;
+      :definedByComputation :r75pComputation ;
+      :hasInputVariable :pr ;
+      :hasUnit :days ;
+      rdfs:comment "Moderate wet days: days with precipitation > 75th percentile of wet days." ;
+      rdfs:label "Moderate Wet Days (R75p)" .
+
+:R75pTOT rdf:type owl:NamedIndividual , :Indicator ;
+         :definedByComputation :r75ptotComputation ;
+         :hasInputVariable :pr ;
+         :hasUnit :percent ;
+         rdfs:comment "Precipitation fraction due to moderate wet days (> 75th percentile)." ;
+         rdfs:label "Precipitation Fraction >75p (R75pTOT)" .
+
+:R95p rdf:type owl:NamedIndividual , :Indicator ;
+      :definedByComputation :r95pComputation ;
+      :hasInputVariable :pr ;
+      :hasUnit :days ;
+      rdfs:comment "Very wet days: days with precipitation > 95th percentile of wet days." ;
+      rdfs:label "Very Wet Days (R95p)" .
+
+:R95pTOT rdf:type owl:NamedIndividual , :Indicator ;
+         :definedByComputation :r95ptotComputation ;
+         :hasInputVariable :pr ;
+         :hasUnit :percent ;
+         rdfs:comment "Precipitation fraction due to very wet days (> 95th percentile)." ;
+         rdfs:label "Precipitation Fraction >95p (R95pTOT)" .
+
+:R99p rdf:type owl:NamedIndividual , :Indicator ;
+      :definedByComputation :r99pComputation ;
+      :hasInputVariable :pr ;
+      :hasUnit :days ;
+      rdfs:comment "Extremely wet days: days with precipitation > 99th percentile of wet days." ;
+      rdfs:label "Extremely Wet Days (R99p)" .
+
+:R99pTOT rdf:type owl:NamedIndividual , :Indicator ;
+         :definedByComputation :r99ptotComputation ;
+         :hasInputVariable :pr ;
+         :hasUnit :percent ;
+         rdfs:comment "Precipitation fraction due to extremely wet days (> 99th percentile)." ;
+         rdfs:label "Precipitation Fraction >99p (R99pTOT)" .
+
+:SPI3 rdf:type owl:NamedIndividual , :Indicator ;
+      :definedByComputation :spi3Computation ;
+      :hasInputVariable :pr ;
+      :hasUnit :dimensionless ;
+      rdfs:comment "3-Month Standardized Precipitation Index." ;
+      rdfs:label "3-Month SPI (SPI3)" .
+
+:SPI6 rdf:type owl:NamedIndividual , :Indicator ;
+      :definedByComputation :spi6Computation ;
+      :hasInputVariable :pr ;
+      :hasUnit :dimensionless ;
+      rdfs:comment "6-Month Standardized Precipitation Index." ;
+      rdfs:label "6-Month SPI (SPI6)" .

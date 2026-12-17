@@ -180,17 +180,18 @@ def test_core_properties_and_vocabulary_exist(ontology_graph: Graph) -> None:
         assert BASE_NS[ind_name] in defined_individuals
 
 
-def test_pilot_indicators_are_complete(combined_graph: Graph) -> None:
+def test_all_indicators_are_complete(combined_graph: Graph) -> None:
     """
-    Verify that all pilot indicators link to computation, variable, and unit.
+    Verify that every defined indicator links to computation, variable, and unit.
 
-    Checks that each pilot ``:Indicator`` individual declares its defining
-    computation (of a concrete subclass), input variable, and unit.
+    Checks that all ``:Indicator`` individuals across all domain Turtle files
+    declare their defining computation (of a concrete subclass), input
+    variable, and unit.
 
     Parameters
     ----------
     combined_graph : Graph
-        Combined RDF graph containing the base ontology and individuals.
+        Combined RDF graph containing the base ontology and all indicators.
 
     Returns
     -------
@@ -204,6 +205,11 @@ def test_pilot_indicators_are_complete(combined_graph: Graph) -> None:
         "TX90p",
         "CDD",
         "HeatwaveIndex",
+        "DDnorth",
+        "CD",
+        "SD",
+        "SeaIceArea",
+        "SeaIceExtent",
     ]
     concrete_computations = {
         BASE_NS.AggregationComputation,
@@ -213,17 +219,18 @@ def test_pilot_indicators_are_complete(combined_graph: Graph) -> None:
     }
 
     indicators = set(combined_graph.subjects(RDF.type, BASE_NS.Indicator))
+    assert len(indicators) >= 66
     for name in expected_indicators:
-        ind = BASE_NS[name]
-        assert ind in indicators
+        assert BASE_NS[name] in indicators
 
+    for ind in indicators:
         computations = list(combined_graph.objects(ind, BASE_NS.definedByComputation))
         variables = list(combined_graph.objects(ind, BASE_NS.hasInputVariable))
         units = list(combined_graph.objects(ind, BASE_NS.hasUnit))
 
-        assert len(computations) >= 1
-        assert len(variables) >= 1
-        assert len(units) >= 1
+        assert len(computations) >= 1, f"{ind} missing definedByComputation"
+        assert len(variables) >= 1, f"{ind} missing hasInputVariable"
+        assert len(units) >= 1, f"{ind} missing hasUnit"
 
         comp_types = set(combined_graph.objects(computations[0], RDF.type))
-        assert comp_types & concrete_computations
+        assert comp_types & concrete_computations, f"{ind} computation has no concrete type"
