@@ -1,0 +1,371 @@
+# SPDX-FileCopyrightText: 2026 European Centre for Medium-Range Weather Forecasts (ECMWF)
+# SPDX-License-Identifier: Apache-2.0
+
+@prefix : <http://w3id.org/c3s/wpd-provenance#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@base <http://w3id.org/c3s/wpd-provenance#> .
+
+<http://w3id.org/c3s/wpd-provenance#ClimateIndexOntology> rdf:type owl:Ontology ;
+                                                          owl:versionIRI <http://w3id.org/c3s/wpd-provenance/0.1.0> ;
+                                                          owl:versionInfo "0.1.0" ;
+                                                          dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
+                                                          rdfs:comment "Ontology for describing climate indicators and their computational derivation workflows." ;
+                                                          rdfs:label "Climate Index Ontology" .
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  http://www.w3.org/2004/02/skos/core#prefLabel
+skos:prefLabel rdf:type owl:AnnotationProperty .
+
+
+#################################################################
+#    Datatypes
+#################################################################
+
+###  http://www.w3.org/2001/XMLSchema#date
+xsd:date rdf:type rdfs:Datatype .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://w3id.org/c3s/wpd-provenance#appliesToVariable
+:appliesToVariable rdf:type owl:ObjectProperty ;
+                   rdfs:domain :Condition ;
+                   rdfs:range :Variable ;
+                   rdfs:label "applies to variable" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#consumesVariable
+:consumesVariable rdf:type owl:ObjectProperty ;
+                  rdfs:subPropertyOf prov:used ;
+                  rdfs:domain :Computation ;
+                  rdfs:range :Variable ;
+                  rdfs:label "consumes variable" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#definedByComputation
+:definedByComputation rdf:type owl:ObjectProperty ;
+                      rdfs:subPropertyOf prov:wasGeneratedBy ;
+                      rdfs:domain :Indicator ;
+                      rdfs:range :Computation ;
+                      rdfs:label "defined by computation" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#dependsOnReferencePeriod
+:dependsOnReferencePeriod rdf:type owl:ObjectProperty ;
+                          rdfs:domain :Threshold ;
+                          rdfs:range :TimePeriod ;
+                          rdfs:label "depends on reference period" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#executesComputation
+:executesComputation rdf:type owl:ObjectProperty ;
+                     rdfs:domain :ComputationStep ;
+                     rdfs:range :Computation ;
+                     rdfs:label "executes computation" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#hasCondition
+:hasCondition rdf:type owl:ObjectProperty ;
+              rdfs:domain :Computation ;
+              rdfs:range :Condition ;
+              rdfs:label "has condition" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#hasInputVariable
+:hasInputVariable rdf:type owl:ObjectProperty ;
+                  rdfs:domain :Indicator ;
+                  rdfs:range :Variable ;
+                  rdfs:label "has input variable" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#hasLogicalOperator
+:hasLogicalOperator rdf:type owl:ObjectProperty ;
+                    rdfs:domain :CompositeCondition ;
+                    rdfs:range :LogicalOperator ;
+                    rdfs:label "has logical operator" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#hasReferencePeriod
+:hasReferencePeriod rdf:type owl:ObjectProperty ;
+                    rdfs:domain :Computation ;
+                    rdfs:range :TimePeriod ;
+                    rdfs:label "has reference period" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#hasStep
+:hasStep rdf:type owl:ObjectProperty ;
+         rdfs:domain :Computation ;
+         rdfs:range :ComputationStep ;
+         rdfs:label "has step" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#nextStep
+:nextStep rdf:type owl:ObjectProperty ;
+          rdfs:domain :Computation ;
+          rdfs:range :Computation ;
+          rdfs:label "next step" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#hasSubCondition
+:hasSubCondition rdf:type owl:ObjectProperty ;
+                 rdfs:domain :CompositeCondition ;
+                 rdfs:range :Condition ;
+                 rdfs:label "has sub-condition" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#hasUnit
+:hasUnit rdf:type owl:ObjectProperty ;
+         rdfs:domain :Indicator ,
+                     :Threshold ,
+                     :Variable ;
+         rdfs:range :Unit ;
+         rdfs:label "has unit" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#usesAggregationFunction
+:usesAggregationFunction rdf:type owl:ObjectProperty ;
+                         rdfs:domain :AggregationComputation ;
+                         rdfs:range :AggregationFunction ;
+                         rdfs:label "uses aggregation function" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#usesThreshold
+:usesThreshold rdf:type owl:ObjectProperty ;
+               rdfs:domain :Condition ;
+               rdfs:range :Threshold ;
+               rdfs:label "uses threshold" .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://w3id.org/c3s/wpd-provenance#comparisonOperator
+:comparisonOperator rdf:type owl:DatatypeProperty ;
+                    rdfs:domain :AtomicCondition ;
+                    rdfs:range xsd:string ;
+                    rdfs:comment "Examples: >, >=, <, <=, =, between." .
+
+
+###  http://w3id.org/c3s/wpd-provenance#endDate
+:endDate rdf:type owl:DatatypeProperty ;
+         rdfs:domain :TimePeriod ;
+         rdfs:range xsd:date .
+
+
+###  http://w3id.org/c3s/wpd-provenance#interruptionTolerance
+:interruptionTolerance rdf:type owl:DatatypeProperty ;
+                       rdfs:domain :EventDetectionComputation ;
+                       rdfs:range xsd:integer ;
+                       rdfs:label "interruption tolerance" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#minimumDuration
+:minimumDuration rdf:type owl:DatatypeProperty ;
+                 rdfs:domain :DurationComputation ,
+                             :EventDetectionComputation ;
+                 rdfs:range xsd:integer .
+
+
+###  http://w3id.org/c3s/wpd-provenance#percentileValue
+:percentileValue rdf:type owl:DatatypeProperty ;
+                 rdfs:domain :PercentileComputation ;
+                 rdfs:range xsd:decimal .
+
+
+###  http://w3id.org/c3s/wpd-provenance#standardName
+:standardName rdf:type owl:DatatypeProperty ;
+              rdfs:domain :Variable ;
+              rdfs:range xsd:string ;
+              rdfs:label "standard name" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#startDate
+:startDate rdf:type owl:DatatypeProperty ;
+           rdfs:domain :TimePeriod ;
+           rdfs:range xsd:date .
+
+
+###  http://w3id.org/c3s/wpd-provenance#stepOrder
+:stepOrder rdf:type owl:DatatypeProperty ;
+           rdfs:domain :ComputationStep ;
+           rdfs:range xsd:integer ;
+           rdfs:label "step order" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#thresholdValue
+:thresholdValue rdf:type owl:DatatypeProperty ;
+                rdfs:domain :Threshold ;
+                rdfs:range xsd:decimal .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://w3id.org/c3s/wpd-provenance#AggregationComputation
+:AggregationComputation rdf:type owl:Class ;
+                        rdfs:subClassOf :Computation ;
+                        rdfs:label "Aggregation Computation" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#AggregationFunction
+:AggregationFunction rdf:type owl:Class ;
+                     rdfs:label "Aggregation Function" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#AtomicCondition
+:AtomicCondition rdf:type owl:Class ;
+                 rdfs:subClassOf :Condition ;
+                 rdfs:label "Atomic Condition" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#CompositeCondition
+:CompositeCondition rdf:type owl:Class ;
+                    rdfs:subClassOf :Condition ;
+                    rdfs:label "Composite Condition" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#Computation
+:Computation rdf:type owl:Class ;
+             rdfs:subClassOf prov:Activity ;
+             rdfs:comment """
+    Abstract analytical operation or transformation applied to variables.
+    """ ;
+             rdfs:label "Computation" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#ComputationStep
+:ComputationStep rdf:type owl:Class ;
+                 rdfs:subClassOf prov:Activity ;
+                 rdfs:comment "Ordered processing step encapsulating a specific computation in a multi-step workflow." ;
+                 rdfs:label "Computation Step" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#Condition
+:Condition rdf:type owl:Class ;
+           rdfs:comment """
+    Logical expression constraining computations.
+    """ ;
+           rdfs:label "Condition" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#DurationComputation
+:DurationComputation rdf:type owl:Class ;
+                     rdfs:subClassOf :Computation ;
+                     rdfs:label "Duration Computation" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#EventDetectionComputation
+:EventDetectionComputation rdf:type owl:Class ;
+                           rdfs:subClassOf :Computation ;
+                           rdfs:label "Event Detection Computation" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#Indicator
+:Indicator rdf:type owl:Class ;
+           rdfs:subClassOf prov:Entity ;
+           rdfs:comment """
+    A derived climate quantity obtained through one or more computations
+    over input variables within a defined temporal and semantic context.
+    """ ;
+           rdfs:label "Indicator" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#LogicalOperator
+:LogicalOperator rdf:type owl:Class ;
+                 rdfs:label "Logical Operator" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#PercentileComputation
+:PercentileComputation rdf:type owl:Class ;
+                       rdfs:subClassOf :Computation ;
+                       rdfs:label "Percentile Computation" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#Threshold
+:Threshold rdf:type owl:Class ;
+           rdfs:comment """
+    Quantitative limit used within conditions.
+    """ ;
+           rdfs:label "Threshold" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#TimePeriod
+:TimePeriod rdf:type owl:Class ;
+            rdfs:comment "Bounded temporal interval defined by start and end dates." ;
+            rdfs:label "Time Period" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#Unit
+:Unit rdf:type owl:Class ;
+      rdfs:comment "Measurement unit associated with variables and indicators." ;
+      rdfs:label "Unit" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#Variable
+:Variable rdf:type owl:Class ;
+          rdfs:subClassOf prov:Entity ;
+          rdfs:comment "Physical climate quantity used in computations." ;
+          rdfs:label "Variable" .
+
+
+#################################################################
+#    Controlled Vocabulary Individuals
+#################################################################
+
+###  http://w3id.org/c3s/wpd-provenance#AND
+:AND rdf:type owl:NamedIndividual ,
+              :LogicalOperator .
+
+
+###  http://w3id.org/c3s/wpd-provenance#NOT
+:NOT rdf:type owl:NamedIndividual ,
+              :LogicalOperator .
+
+
+###  http://w3id.org/c3s/wpd-provenance#OR
+:OR rdf:type owl:NamedIndividual ,
+             :LogicalOperator .
+
+
+###  http://w3id.org/c3s/wpd-provenance#count
+:count rdf:type owl:NamedIndividual ,
+                :AggregationFunction ;
+       skos:prefLabel "count" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#maximum
+:maximum rdf:type owl:NamedIndividual ,
+                  :AggregationFunction ;
+         skos:prefLabel "maximum" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#mean
+:mean rdf:type owl:NamedIndividual ,
+               :AggregationFunction ;
+      skos:prefLabel "mean" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#minimum
+:minimum rdf:type owl:NamedIndividual ,
+                  :AggregationFunction ;
+         skos:prefLabel "minimum" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#sum
+:sum rdf:type owl:NamedIndividual ,
+              :AggregationFunction ;
+     skos:prefLabel "sum" .
