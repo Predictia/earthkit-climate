@@ -1,0 +1,77 @@
+# SPDX-FileCopyrightText: 2026 European Centre for Medium-Range Weather Forecasts (ECMWF)
+# SPDX-License-Identifier: Apache-2.0
+
+@prefix : <http://w3id.org/c3s/wpd-provenance#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <http://w3id.org/c3s/wpd-provenance#> .
+
+<http://w3id.org/c3s/wpd-provenance#PrecipitationIndicators> rdf:type owl:Ontology ;
+                                                             owl:imports <http://w3id.org/c3s/wpd-provenance#ClimateIndexOntology> ,
+                                                                         <http://w3id.org/c3s/wpd-provenance#ClimateVocabulary> ;
+                                                             rdfs:comment "Precipitation-based climate indicator individuals." ;
+                                                             rdfs:label "Precipitation Climate Indicators" .
+
+#################################################################
+#    Thresholds & Conditions
+#################################################################
+
+###  http://w3id.org/c3s/wpd-provenance#dryDayThreshold
+:dryDayThreshold rdf:type owl:NamedIndividual ,
+                          :Threshold ;
+                 :hasUnit :mm ;
+                 :thresholdValue 1.0 .
+
+
+###  http://w3id.org/c3s/wpd-provenance#condDryDay
+:condDryDay rdf:type owl:NamedIndividual ,
+                     :AtomicCondition ;
+            :appliesToVariable :pr ;
+            :usesThreshold :dryDayThreshold ;
+            :comparisonOperator "<" .
+
+
+#################################################################
+#    Computations
+#################################################################
+
+###  http://w3id.org/c3s/wpd-provenance#cddComputation
+:cddComputation rdf:type owl:NamedIndividual ,
+                         :DurationComputation ;
+                :consumesVariable :pr ;
+                :hasCondition :condDryDay ;
+                :minimumDuration 1 .
+
+
+###  http://w3id.org/c3s/wpd-provenance#rx1dayComputation
+:rx1dayComputation rdf:type owl:NamedIndividual ,
+                            :AggregationComputation ;
+                   :consumesVariable :pr ;
+                   :usesAggregationFunction :maximum .
+
+
+#################################################################
+#    Precipitation Indicators
+#################################################################
+
+###  http://w3id.org/c3s/wpd-provenance#CDD
+:CDD rdf:type owl:NamedIndividual ,
+              :Indicator ;
+     :definedByComputation :cddComputation ;
+     :hasInputVariable :pr ;
+     :hasUnit :days ;
+     rdfs:comment "Maximum length of dry spell: maximum number of consecutive days with daily precipitation < 1 mm." ;
+     rdfs:label "Consecutive Dry Days" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#RX1day
+:RX1day rdf:type owl:NamedIndividual ,
+                 :Indicator ;
+        :definedByComputation :rx1dayComputation ;
+        :hasInputVariable :pr ;
+        :hasUnit :mm ;
+        rdfs:comment "Maximum 1-day precipitation amount." ;
+        rdfs:label "Max 1-day Precipitation Amount" .

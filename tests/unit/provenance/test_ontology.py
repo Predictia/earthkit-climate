@@ -8,15 +8,8 @@ from rdflib import Graph, Namespace
 from rdflib.namespace import OWL, RDF
 
 BASE_NS = Namespace("http://w3id.org/c3s/wpd-provenance#")
-ONTOLOGY_PATH = (
-    Path(__file__).resolve().parents[3]
-    / "src"
-    / "earthkit"
-    / "climate"
-    / "provenance"
-    / "ontology"
-    / "climate_indicators.ttl"
-)
+ONTOLOGY_DIR = Path(__file__).resolve().parents[3] / "src" / "earthkit" / "climate" / "provenance" / "ontology"
+ONTOLOGY_PATH = ONTOLOGY_DIR / "climate_indicators.ttl"
 
 
 @pytest.fixture(scope="module")
@@ -34,6 +27,26 @@ def ontology_graph() -> Graph:
     """
     graph = Graph()
     graph.parse(ONTOLOGY_PATH, format="turtle")
+    return graph
+
+
+@pytest.fixture(scope="module")
+def combined_graph() -> Graph:
+    """
+    Load all Turtle ontology and individual files into one RDF graph.
+
+    Recursively parses every ``.ttl`` file under the ontology directory
+    so cross-file links between schema, vocabulary, and domain indicators
+    can be verified together.
+
+    Returns
+    -------
+    Graph
+        Combined RDF graph containing all schema and individual triples.
+    """
+    graph = Graph()
+    for ttl_file in sorted(ONTOLOGY_DIR.rglob("*.ttl")):
+        graph.parse(ttl_file, format="turtle")
     return graph
 
 
@@ -165,3 +178,52 @@ def test_core_properties_and_vocabulary_exist(ontology_graph: Graph) -> None:
     defined_individuals = set(ontology_graph.subjects(RDF.type, OWL.NamedIndividual))
     for ind_name in expected_individuals:
         assert BASE_NS[ind_name] in defined_individuals
+
+
+def test_pilot_indicators_are_complete(combined_graph: Graph) -> None:
+    """
+    Verify that all pilot indicators link to computation, variable, and unit.
+
+    Checks that each pilot ``:Indicator`` individual declares its defining
+    computation (of a concrete subclass), input variable, and unit.
+
+    Parameters
+    ----------
+    combined_graph : Graph
+        Combined RDF graph containing the base ontology and individuals.
+
+    Returns
+    -------
+    None
+        This test asserts conditions and returns nothing.
+    """
+    expected_indicators: list[str] = [
+        "FrostDays",
+        "SummerDays",
+        "RX1day",
+        "TX90p",
+        "CDD",
+        "HeatwaveIndex",
+    ]
+    concrete_computations = {
+        BASE_NS.AggregationComputation,
+        BASE_NS.PercentileComputation,
+        BASE_NS.DurationComputation,
+        BASE_NS.EventDetectionComputation,
+    }
+
+    indicators = set(combined_graph.subjects(RDF.type, BASE_NS.Indicator))
+    for name in expected_indicators:
+        ind = BASE_NS[name]
+        assert ind in indicators
+
+        computations = list(combined_graph.objects(ind, BASE_NS.definedByComputation))
+        variables = list(combined_graph.objects(ind, BASE_NS.hasInputVariable))
+        units = list(combined_graph.objects(ind, BASE_NS.hasUnit))
+
+        assert len(computations) >= 1
+        assert len(variables) >= 1
+        assert len(units) >= 1
+
+        comp_types = set(combined_graph.objects(computations[0], RDF.type))
+        assert comp_types & concrete_computations

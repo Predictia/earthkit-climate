@@ -1,0 +1,148 @@
+# SPDX-FileCopyrightText: 2026 European Centre for Medium-Range Weather Forecasts (ECMWF)
+# SPDX-License-Identifier: Apache-2.0
+
+@prefix : <http://w3id.org/c3s/wpd-provenance#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <http://w3id.org/c3s/wpd-provenance#> .
+
+<http://w3id.org/c3s/wpd-provenance#TemperatureIndicators> rdf:type owl:Ontology ;
+                                                           owl:imports <http://w3id.org/c3s/wpd-provenance#ClimateIndexOntology> ,
+                                                                       <http://w3id.org/c3s/wpd-provenance#ClimateVocabulary> ;
+                                                           rdfs:comment "Temperature-based climate indicator individuals." ;
+                                                           rdfs:label "Temperature Climate Indicators" .
+
+#################################################################
+#    Thresholds & Conditions
+#################################################################
+
+###  http://w3id.org/c3s/wpd-provenance#frostThreshold
+:frostThreshold rdf:type owl:NamedIndividual ,
+                         :Threshold ;
+                :hasUnit :degC ;
+                :thresholdValue 0.0 .
+
+
+###  http://w3id.org/c3s/wpd-provenance#summerDayThreshold
+:summerDayThreshold rdf:type owl:NamedIndividual ,
+                             :Threshold ;
+                    :hasUnit :degC ;
+                    :thresholdValue 25.0 .
+
+
+###  http://w3id.org/c3s/wpd-provenance#tx90pThreshold
+:tx90pThreshold rdf:type owl:NamedIndividual ,
+                         :Threshold ;
+                :dependsOnReferencePeriod :baseline1961_1990 ;
+                :hasUnit :degC ;
+                :thresholdValue 90 .
+
+
+###  http://w3id.org/c3s/wpd-provenance#condFrostDay
+:condFrostDay rdf:type owl:NamedIndividual ,
+                       :AtomicCondition ;
+              :appliesToVariable :tasmin ;
+              :usesThreshold :frostThreshold ;
+              :comparisonOperator "<" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#condHotDay
+:condHotDay rdf:type owl:NamedIndividual ,
+                     :AtomicCondition ;
+            :appliesToVariable :tasmax ;
+            :usesThreshold :tx90pThreshold ;
+            :comparisonOperator ">" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#condSummerDay
+:condSummerDay rdf:type owl:NamedIndividual ,
+                        :AtomicCondition ;
+               :appliesToVariable :tasmax ;
+               :usesThreshold :summerDayThreshold ;
+               :comparisonOperator ">" .
+
+
+#################################################################
+#    Computations
+#################################################################
+
+###  http://w3id.org/c3s/wpd-provenance#frostDaysComputation
+:frostDaysComputation rdf:type owl:NamedIndividual ,
+                               :AggregationComputation ;
+                      :consumesVariable :tasmin ;
+                      :hasCondition :condFrostDay ;
+                      :usesAggregationFunction :count .
+
+
+###  http://w3id.org/c3s/wpd-provenance#heatwaveDetection
+:heatwaveDetection rdf:type owl:NamedIndividual ,
+                            :EventDetectionComputation ;
+                   :consumesVariable :tasmax ;
+                   :hasCondition :condHotDay ;
+                   :hasReferencePeriod :baseline1961_1990 ;
+                   :interruptionTolerance 0 ;
+                   :minimumDuration 6 .
+
+
+###  http://w3id.org/c3s/wpd-provenance#summerDaysComputation
+:summerDaysComputation rdf:type owl:NamedIndividual ,
+                                :AggregationComputation ;
+                       :consumesVariable :tasmax ;
+                       :hasCondition :condSummerDay ;
+                       :usesAggregationFunction :count .
+
+
+###  http://w3id.org/c3s/wpd-provenance#tx90pComputation
+:tx90pComputation rdf:type owl:NamedIndividual ,
+                           :PercentileComputation ;
+                  :consumesVariable :tasmax ;
+                  :hasCondition :condHotDay ;
+                  :hasReferencePeriod :baseline1961_1990 ;
+                  :percentileValue 90 .
+
+
+#################################################################
+#    Temperature Indicators
+#################################################################
+
+###  http://w3id.org/c3s/wpd-provenance#FrostDays
+:FrostDays rdf:type owl:NamedIndividual ,
+                    :Indicator ;
+           :definedByComputation :frostDaysComputation ;
+           :hasInputVariable :tasmin ;
+           :hasUnit :days ;
+           rdfs:comment "Count of days when daily minimum temperature is below 0 degree Celsius." ;
+           rdfs:label "Frost Days" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#HeatwaveIndex
+:HeatwaveIndex rdf:type owl:NamedIndividual ,
+                        :Indicator ;
+               :definedByComputation :heatwaveDetection ;
+               :hasInputVariable :tasmax ;
+               :hasUnit :days ;
+               rdfs:comment "Warm spell / heatwave duration index based on daily maximum temperature exceeding the 90th percentile for at least 6 consecutive days." ;
+               rdfs:label "Heatwave Index" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#SummerDays
+:SummerDays rdf:type owl:NamedIndividual ,
+                     :Indicator ;
+            :definedByComputation :summerDaysComputation ;
+            :hasInputVariable :tasmax ;
+            :hasUnit :days ;
+            rdfs:comment "Count of days when daily maximum temperature exceeds 25 degree Celsius." ;
+            rdfs:label "Summer Days" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#TX90p
+:TX90p rdf:type owl:NamedIndividual ,
+                :Indicator ;
+       :definedByComputation :tx90pComputation ;
+       :hasInputVariable :tasmax ;
+       :hasUnit :percent ;
+       rdfs:comment "Percentage of days when daily maximum temperature exceeds the 90th percentile of a reference period." ;
+       rdfs:label "Warm Days (TX90p)" .

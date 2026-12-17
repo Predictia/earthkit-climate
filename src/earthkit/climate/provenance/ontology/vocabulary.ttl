@@ -1,0 +1,109 @@
+# SPDX-FileCopyrightText: 2026 European Centre for Medium-Range Weather Forecasts (ECMWF)
+# SPDX-License-Identifier: Apache-2.0
+
+@prefix : <http://w3id.org/c3s/wpd-provenance#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <http://w3id.org/c3s/wpd-provenance#> .
+
+<http://w3id.org/c3s/wpd-provenance#ClimateVocabulary> rdf:type owl:Ontology ;
+                                                       owl:imports <http://w3id.org/c3s/wpd-provenance#ClimateIndexOntology> ;
+                                                       rdfs:comment "Shared measurement units, standard climate variables, and reference time periods." ;
+                                                       rdfs:label "Climate Indicators Shared Vocabulary" .
+
+#################################################################
+#    Units
+#################################################################
+
+###  http://w3id.org/c3s/wpd-provenance#days
+:days rdf:type owl:NamedIndividual ,
+               :Unit ;
+      rdfs:label "days" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#degC
+:degC rdf:type owl:NamedIndividual ,
+               :Unit ;
+      rdfs:label "degree Celsius" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#events
+:events rdf:type owl:NamedIndividual ,
+                 :Unit ;
+        rdfs:label "events" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#K
+:K rdf:type owl:NamedIndividual ,
+            :Unit ;
+   rdfs:label "kelvin" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#mm
+:mm rdf:type owl:NamedIndividual ,
+             :Unit ;
+    rdfs:label "millimeter" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#percent
+:percent rdf:type owl:NamedIndividual ,
+                  :Unit ;
+         rdfs:label "percent" .
+
+
+#################################################################
+#    Standard Climate Variables
+#################################################################
+
+###  http://w3id.org/c3s/wpd-provenance#pr
+:pr rdf:type owl:NamedIndividual ,
+             :Variable ;
+    :hasUnit :mm ;
+    :standardName "precipitation_flux" ;
+    rdfs:label "Daily Precipitation" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#sfcWind
+:sfcWind rdf:type owl:NamedIndividual ,
+                  :Variable ;
+         :standardName "wind_speed" ;
+         rdfs:label "Near-Surface Wind Speed" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#tas
+:tas rdf:type owl:NamedIndividual ,
+              :Variable ;
+     :hasUnit :degC ;
+     :standardName "air_temperature" ;
+     rdfs:label "Daily Mean Temperature" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#tasmax
+:tasmax rdf:type owl:NamedIndividual ,
+                 :Variable ;
+        :hasUnit :degC ;
+        :standardName "air_temperature" ;
+        rdfs:label "Daily Maximum Temperature" .
+
+
+###  http://w3id.org/c3s/wpd-provenance#tasmin
+:tasmin rdf:type owl:NamedIndividual ,
+                 :Variable ;
+        :hasUnit :degC ;
+        :standardName "air_temperature" ;
+        rdfs:label "Daily Minimum Temperature" .
+
+
+#################################################################
+#    Reference Time Periods
+#################################################################
+
+###  http://w3id.org/c3s/wpd-provenance#baseline1961_1990
+:baseline1961_1990 rdf:type owl:NamedIndividual ,
+                            :TimePeriod ;
+                   :endDate "1990-12-31"^^xsd:date ;
+                   :startDate "1961-01-01"^^xsd:date ;
+                   rdfs:label "WMO 1961-1990 Reference Period" .
