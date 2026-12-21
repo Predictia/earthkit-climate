@@ -39,16 +39,6 @@ Both presets are defined in :data:`earthkit.climate.dask.PRESETS`:
    :start-at: PRESETS:
    :end-before: """Named Dask configuration presets
 
-Size the cluster
-----------------
-
-The presets configure Dask's scheduler and worker memory-management behaviour,
-but they do not size the cluster. The number of workers, the number of threads
-per worker, and the per-worker memory limit also affect task concurrency and
-peak memory pressure. For memory-constrained workloads, start with fewer
-workers and one thread per worker, then adjust these values to the available
-resources and workload.
-
 Apply a preset
 --------------
 
@@ -72,6 +62,16 @@ inherit its environment variables:
 
 The context applies the preset to the current Dask configuration and restores
 both the configuration and environment variables when it exits.
+
+Size the cluster
+----------------
+
+The presets configure Dask's scheduler and worker memory-management behaviour,
+but they do not size the cluster. The number of workers, the number of threads
+per worker, and the per-worker memory limit also affect task concurrency and
+peak memory pressure. For memory-constrained workloads, start with fewer
+workers and one thread per worker, then adjust these values to the available
+resources and workload.
 
 Understanding what is going on
 ------------------------------
