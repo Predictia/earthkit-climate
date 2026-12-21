@@ -32,12 +32,7 @@ Available presets
    Starts spilling data earlier, pauses workers before memory is exhausted,
    and reduces scheduler worker saturation.
 
-Both presets are defined in :data:`earthkit.climate.dask.PRESETS`:
-
-.. literalinclude:: ../../src/earthkit/climate/dask.py
-   :language: python
-   :start-at: PRESETS:
-   :end-before: """Named Dask configuration presets
+See the :ref:`preset definitions <dask-preset-definitions>` for the full configuration.
 
 Apply a preset
 --------------
@@ -180,4 +175,11 @@ Results show that using TimeResampler significantly increases the memory usage, 
 References
 ----------
 
-https://distributed.dask.org/en/stable/scheduling-state.html
+.. _dask-preset-definitions:
+
+Both presets are defined in :data:`earthkit.climate.dask.PRESETS`:
+
+.. literalinclude:: ../../src/earthkit/climate/dask.py
+   :language: python
+   :start-at: PRESETS:
+   :end-before: """Named Dask configuration presets
