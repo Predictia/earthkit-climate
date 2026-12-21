@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import gc
-import os
-import sys
 import tempfile
 import threading
 import time
@@ -24,18 +22,6 @@ try:
     from distributed import Client, LocalCluster, Worker
 except ImportError as exc:  # pragma: no cover - exercised by CLI use
     raise SystemExit("This benchmark requires dask distributed. Install the test-benchmark extra.") from exc
-
-# Add current directory to path for imports
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from conftest import _run_indicator
-
-
-def run_indicator(
-    func: Callable[..., Any],
-    kwargs: dict[str, Any],
-    use_flox: Optional[bool],
-) -> Any:
-    return _run_indicator(func, kwargs, use_flox=use_flox)
 
 
 def without_time_chunks(chunks: Optional[dict[str, int]]) -> dict[str, int]:
@@ -65,6 +51,7 @@ DEFAULT_READ_CHUNKS = {
 }
 
 TASMAX_SAMPLE_DATASET = "tasmax_ACCESS-CM2_ssp585_far_future"
+TASMAX_REFERENCE_DATASET = "tasmax_ACCESS-CM2_historical_reference"
 
 
 class ResourceMonitor(threading.Thread):
@@ -185,7 +172,6 @@ def summarize_xarray_object(obj: Any) -> list[str]:
 def print_graph_summary(
     func: Callable[..., Any],
     kwargs: dict[str, Any],
-    use_flox: Optional[bool],
 ) -> tuple[int, str]:
     print("    inputs:")
     for arg_name, arg_value in kwargs.items():
@@ -193,11 +179,7 @@ def print_graph_summary(
             for line in summarize_xarray_object(arg_value):
                 print(f"      {arg_name}.{line}")
 
-    res = run_indicator(
-        func,
-        kwargs,
-        use_flox=use_flox,
-    )
+    res = func(**kwargs)
     summary_lines = summarize_xarray_object(res)
     print("    result:")
     for line in summary_lines:
@@ -235,19 +217,18 @@ def safe_filename(value: str) -> str:
     )
 
 
-def open_sample_tasmax(chunks: dict[str, Any]) -> xr.Dataset:
-    ds = ekd.from_source("earthkit-climate-sample", TASMAX_SAMPLE_DATASET).to_xarray()
-    ds = ds[["tasmax"]].rename({"tasmax": "tas"})
+def open_sample_tasmax(name: str, chunks: dict[str, int]) -> xr.Dataset:
+    ds = ekd.from_source("earthkit-climate-sample", name).to_xarray()[["tasmax"]]
     return ds.chunk(chunks) if chunks else ds
 
 
 def load_sample_tasmax_data(chunks: Optional[dict[str, int]]) -> dict[str, xr.Dataset]:
-    ds = open_sample_tasmax(chunks or {})
+    ds = open_sample_tasmax(TASMAX_SAMPLE_DATASET, chunks or {})
 
     return {
         TASMAX_SAMPLE_DATASET: ds,
         f"{TASMAX_SAMPLE_DATASET}_time_resampler": chunk_with_time_resampler(
-            open_sample_tasmax(without_time_chunks(chunks)),
+            open_sample_tasmax(TASMAX_SAMPLE_DATASET, without_time_chunks(chunks)),
             "YS",
         ),
     }
@@ -255,19 +236,34 @@ def load_sample_tasmax_data(chunks: Optional[dict[str, int]]) -> dict[str, xr.Da
 
 def get_dask_indicator_configs(
     data_cache: dict[str, xr.Dataset],
+    tasmax_per: Optional[xr.DataArray] = None,
 ) -> list[dict[str, Any]]:
-    tas = data_cache[TASMAX_SAMPLE_DATASET]["tas"]
-    tas_time_resampler = data_cache[f"{TASMAX_SAMPLE_DATASET}_time_resampler"]["tas"]
-    return [
+    standard = data_cache[TASMAX_SAMPLE_DATASET]
+    time_resampler = data_cache[f"{TASMAX_SAMPLE_DATASET}_time_resampler"]
+    benchmarks = [
         {
             "name": "DDED",
             "ek_func": ekc.indicators.degree_days_exceedance_date,
             "ek_args": {
-                "lazy": {"ds": tas.to_dataset(name="tas"), "freq": "YS"},
-                "time_resampler": {"ds": tas_time_resampler.to_dataset(name="tas"), "freq": "YS"},
+                "lazy": {"ds": standard["tasmax"].to_dataset(name="tas"), "freq": "YS"},
+                "time_resampler": {"ds": time_resampler["tasmax"].to_dataset(name="tas"), "freq": "YS"},
             },
         },
     ]
+    if tasmax_per is not None:
+        benchmarks.append({
+            "name": "TX90P",
+            "ek_func": ekc.indicators.tx90p,
+            "ek_args": {
+                "lazy": {"tasmax": standard["tasmax"], "tasmax_per": tasmax_per, "freq": "YS"},
+                "time_resampler": {
+                    "tasmax": time_resampler["tasmax"],
+                    "tasmax_per": tasmax_per,
+                    "freq": "YS",
+                },
+            },
+        })
+    return benchmarks
 
 
 def parse_chunks(chunks: Optional[str]) -> Optional[dict[str, int]]:
@@ -288,7 +284,6 @@ def read_chunks_or_default(chunks: Optional[dict[str, int]]) -> dict[str, int]:
 def benchmark_indicator(
     func: Callable[..., Any],
     kwargs: dict[str, Any],
-    use_flox: Optional[bool],
     n_repeats: int,
     sink: str,
     output_dir: Path,
@@ -306,7 +301,7 @@ def benchmark_indicator(
 
         start = time.perf_counter()
         try:
-            res = run_indicator(func, kwargs, use_flox=use_flox)
+            res = func(**kwargs)
             if sink == "compute":
                 if hasattr(res, "compute"):
                     res.compute()
@@ -351,31 +346,22 @@ def indicator_runtime_configs(
     configs = [
         {
             "Library": "Earthkit",
-            "Mode": "1. No Flox (Standard)",
+            "Time chunks": "Fixed-size",
             "func": benchmark["ek_func"],
             "kwargs": benchmark["ek_args"]["lazy"],
-            "use_flox": False,
-        },
-        {
-            "Library": "Earthkit",
-            "Mode": "2. Flox (Standard)",
-            "func": benchmark["ek_func"],
-            "kwargs": benchmark["ek_args"]["lazy"],
-            "use_flox": True,
         },
     ]
     if "time_resampler" in benchmark["ek_args"]:
         configs.append(
             {
                 "Library": "Earthkit",
-                "Mode": "2b. Flox + TimeResampler",
+                "Time chunks": "Calendar-year",
                 "func": benchmark["ek_func"],
                 "kwargs": benchmark["ek_args"]["time_resampler"],
-                "use_flox": True,
             },
         )
     if modes is not None:
-        configs = [cfg for cfg in configs if cfg["Mode"] in modes]
+        configs = [cfg for cfg in configs if cfg["Time chunks"] in modes]
     return configs
 
 
@@ -399,6 +385,7 @@ def run_benchmark(
     Examples
     --------
     python tests/integration/dask_performance.py --presets=high-memory,low-memory
+    python tests/integration/dask_performance.py --indicators=DDED,TX90P
     python tests/integration/dask_performance.py --chunks=time=75,lat=150,lon=300
     python tests/integration/dask_performance.py --sink=zarr
     """
@@ -436,9 +423,18 @@ def run_benchmark(
     print("\nDatasets")
     print("-" * 80)
     for key, ds in data_cache.items():
-        print(f"{key}: size={ds.nbytes / (1024 * 1024):.1f} MiB dims={dict(ds.dims)}")
+        print(f"{key}: size={ds.nbytes / (1024 * 1024):.1f} MiB dims={dict(ds.sizes)}")
 
-    benchmarks = get_dask_indicator_configs(data_cache)
+    tasmax_per = None
+    if not selected_indicators or "TX90P" in selected_indicators:
+        print(f"Preparing TX90P day-of-year thresholds from {TASMAX_REFERENCE_DATASET}")
+        reference = open_sample_tasmax(TASMAX_REFERENCE_DATASET, read_chunks)["tasmax"]
+        # Share the computed threshold and keep its expansion to daily dates lazy.
+        tasmax_per = (
+            ekc.utils.climatology.rolling_percentiles(reference, p=90).compute().chunk(without_time_chunks(read_chunks))
+        )
+
+    benchmarks = get_dask_indicator_configs(data_cache, tasmax_per)
     if selected_indicators:
         benchmarks = [b for b in benchmarks if b["name"] in selected_indicators]
 
@@ -469,18 +465,18 @@ def run_benchmark(
 
                 for benchmark in benchmarks:
                     for cfg in indicator_runtime_configs(benchmark, selected_modes):
-                        label = f"{benchmark['name']} / {cfg['Library']} / {cfg['Mode']}"
+                        label = f"{benchmark['name']} / {cfg['Library']} / {cfg['Time chunks']}"
                         print(f"\n  {label}")
                         tasks, graph_summary = print_graph_summary(
                             cfg["func"],
                             cfg["kwargs"],
-                            cfg["use_flox"],
                         )
-                        output_prefix = safe_filename(f"{preset}_{benchmark['name']}_{cfg['Library']}_{cfg['Mode']}")
+                        output_prefix = safe_filename(
+                            f"{preset}_{benchmark['name']}_{cfg['Library']}_{cfg['Time chunks']}"
+                        )
                         stats = benchmark_indicator(
                             cfg["func"],
                             cfg["kwargs"],
-                            cfg["use_flox"],
                             n_repeats=n_repeats,
                             sink=sink,
                             output_dir=output_dir,
@@ -490,8 +486,7 @@ def run_benchmark(
                         results.append({
                             "Preset": preset,
                             "Indicator": benchmark["name"],
-                            "Library": cfg["Library"],
-                            "Mode": cfg["Mode"],
+                            "Time chunks": cfg["Time chunks"],
                             "Sink": sink,
                             "Tasks": tasks,
                             "Graph": graph_summary,
