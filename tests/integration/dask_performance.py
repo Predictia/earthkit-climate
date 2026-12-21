@@ -50,6 +50,8 @@ DEFAULT_READ_CHUNKS = {
     "lon": 120,
 }
 
+SPAGHETTI_CHUNKS = {"time": -1, "lat": 25, "lon": 25}
+
 TASMAX_SAMPLE_DATASET = "tasmax_ACCESS-CM2_ssp585_far_future"
 TASMAX_REFERENCE_DATASET = "tasmax_ACCESS-CM2_historical_reference"
 
@@ -223,14 +225,13 @@ def open_sample_tasmax(name: str, chunks: dict[str, int]) -> xr.Dataset:
 
 
 def load_sample_tasmax_data(chunks: Optional[dict[str, int]]) -> dict[str, xr.Dataset]:
-    ds = open_sample_tasmax(TASMAX_SAMPLE_DATASET, chunks or {})
-
     return {
-        TASMAX_SAMPLE_DATASET: ds,
-        f"{TASMAX_SAMPLE_DATASET}_time_resampler": chunk_with_time_resampler(
+        "Fixed-size": open_sample_tasmax(TASMAX_SAMPLE_DATASET, chunks or {}),
+        "Calendar-year": chunk_with_time_resampler(
             open_sample_tasmax(TASMAX_SAMPLE_DATASET, without_time_chunks(chunks)),
             "YS",
         ),
+        "Spaghetti": open_sample_tasmax(TASMAX_SAMPLE_DATASET, SPAGHETTI_CHUNKS),
     }
 
 
@@ -238,15 +239,12 @@ def get_dask_indicator_configs(
     data_cache: dict[str, xr.Dataset],
     tasmax_per: Optional[xr.DataArray] = None,
 ) -> list[dict[str, Any]]:
-    standard = data_cache[TASMAX_SAMPLE_DATASET]
-    time_resampler = data_cache[f"{TASMAX_SAMPLE_DATASET}_time_resampler"]
     benchmarks = [
         {
             "name": "DDED",
             "ek_func": ekc.indicators.degree_days_exceedance_date,
             "ek_args": {
-                "lazy": {"ds": standard["tasmax"].to_dataset(name="tas"), "freq": "YS"},
-                "time_resampler": {"ds": time_resampler["tasmax"].to_dataset(name="tas"), "freq": "YS"},
+                layout: {"ds": ds["tasmax"].to_dataset(name="tas"), "freq": "YS"} for layout, ds in data_cache.items()
             },
         },
     ]
@@ -255,12 +253,12 @@ def get_dask_indicator_configs(
             "name": "TX90P",
             "ek_func": ekc.indicators.tx90p,
             "ek_args": {
-                "lazy": {"tasmax": standard["tasmax"], "tasmax_per": tasmax_per, "freq": "YS"},
-                "time_resampler": {
-                    "tasmax": time_resampler["tasmax"],
-                    "tasmax_per": tasmax_per,
+                layout: {
+                    "tasmax": ds["tasmax"],
+                    "tasmax_per": tasmax_per.chunk({dim: ds.chunksizes[dim] for dim in ("lat", "lon")}),
                     "freq": "YS",
-                },
+                }
+                for layout, ds in data_cache.items()
             },
         })
     return benchmarks
@@ -343,26 +341,16 @@ def indicator_runtime_configs(
     benchmark: dict[str, Any],
     modes: Optional[list[str]],
 ) -> list[dict[str, Any]]:
-    configs = [
+    return [
         {
             "Library": "Earthkit",
-            "Time chunks": "Fixed-size",
+            "Time chunks": layout,
             "func": benchmark["ek_func"],
-            "kwargs": benchmark["ek_args"]["lazy"],
-        },
+            "kwargs": kwargs,
+        }
+        for layout, kwargs in benchmark["ek_args"].items()
+        if modes is None or layout in modes
     ]
-    if "time_resampler" in benchmark["ek_args"]:
-        configs.append(
-            {
-                "Library": "Earthkit",
-                "Time chunks": "Calendar-year",
-                "func": benchmark["ek_func"],
-                "kwargs": benchmark["ek_args"]["time_resampler"],
-            },
-        )
-    if modes is not None:
-        configs = [cfg for cfg in configs if cfg["Time chunks"] in modes]
-    return configs
 
 
 def run_benchmark(
@@ -386,6 +374,7 @@ def run_benchmark(
     --------
     python tests/integration/dask_performance.py --presets=high-memory,low-memory
     python tests/integration/dask_performance.py --indicators=DDED,TX90P
+    python tests/integration/dask_performance.py --modes=Spaghetti
     python tests/integration/dask_performance.py --chunks=time=75,lat=150,lon=300
     python tests/integration/dask_performance.py --sink=zarr
     """
@@ -429,10 +418,8 @@ def run_benchmark(
     if not selected_indicators or "TX90P" in selected_indicators:
         print(f"Preparing TX90P day-of-year thresholds from {TASMAX_REFERENCE_DATASET}")
         reference = open_sample_tasmax(TASMAX_REFERENCE_DATASET, read_chunks)["tasmax"]
-        # Share the computed threshold and keep its expansion to daily dates lazy.
-        tasmax_per = (
-            ekc.utils.climatology.rolling_percentiles(reference, p=90).compute().chunk(without_time_chunks(read_chunks))
-        )
+        # Compute the threshold once. Each layout chunks it before expanding it to daily dates.
+        tasmax_per = ekc.utils.climatology.rolling_percentiles(reference, p=90).compute()
 
     benchmarks = get_dask_indicator_configs(data_cache, tasmax_per)
     if selected_indicators:
