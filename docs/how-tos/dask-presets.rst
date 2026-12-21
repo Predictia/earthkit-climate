@@ -1,7 +1,7 @@
 .. SPDX-FileCopyrightText: 2026 European Centre for Medium-Range Weather Forecasts (ECMWF)
 .. SPDX-License-Identifier: Apache-2.0
 
-Configure Dask for climate workloads
+Using a Dask presets
 ====================================
 
 ``earthkit-climate`` uses xarray to handle array-based data. Although optional, xarray is commonly
@@ -13,8 +13,9 @@ Out Of Memory daemon.
 
 To support processing large datasets with limited resources, earthkit-climate provides
 Dask a low-memory configuration preset, and also a high-memory preset for the opposite case.
-These presets require the Dask Distributed backend, which provides more configuration options than
-the default scheduler. To run a Dask Distributed cluster, install the optional dependency:
+These presets require the `Dask Distributed <https://distributed.dask.org/en/stable/>`_ backend,
+which provides more configuration options than the default scheduler. To run a Dask Distributed
+cluster, install the optional dependency:
 
 .. code-block:: bash
 
