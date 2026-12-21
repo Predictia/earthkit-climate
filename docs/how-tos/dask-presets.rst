@@ -90,15 +90,55 @@ Even if input storage chunks and Dask chunks serve different purposes. The stora
 Benchmark results
 -----------------
 
-The benchmark script (``tests/integration/dask_performance.py``) runs
-earthkit-climate's :py:func:`Degree Days Exceedance Date <earthkit.climate.indicators.degree_days_exceedance_date>`
-(DDED) indicator at annual frequency on the ACCESS-CM2 SSP5-8.5 far-future daily maximum temperature
-sample. It compares three modes on a local Dask Distributed cluster for each
-preset. The two standard modes use fixed-size time chunks (31 days by default),
-with Flox disabled or enabled. The third mode enables Flox and uses xarray's
-``TimeResampler("YS")`` to align time chunks with calendar years. In the
-benchmark, ``low-memory`` also halves the configured worker count, rounding
-down and keeping at least one worker, and uses one thread per worker.
+The benchmark script (``tests/integration/dask_performance.py``) computes
+annual :py:func:`Degree Days Exceedance Date <earthkit.climate.indicators.degree_days_exceedance_date>`
+(DDED) from daily maximum temperature (see :ref:`the data source <benchmark-data-source>`).
+
+The fixed-size Dask input has the following xarray representation.
+
+.. code-block:: text
+
+   <xarray.Dataset> Size: 579MB
+   Dimensions:  (time: 10957, lat: 88, lon: 150)
+   Coordinates:
+     * time     (time) datetime64[ns] 88kB 2071-01-01 2071-01-02 ... 2100-12-31
+     * lat      (lat) float64 704B 35.82 35.87 35.92 35.97 ... 40.07 40.12 40.17
+     * lon      (lon) float64 1kB -7.475 -7.425 -7.375 ... -0.125 -0.075 -0.025
+       height   float64 8B ...
+   Data variables:
+       tas      (time, lat, lon) float32 579MB dask.array<chunksize=(31, 88, 120), meta=np.ndarray>
+
+The dataset occupies 551.8 MiB uncompressed. The 275.2 MiB NetCDF file
+uses nominal storage chunks of ``(1000, 40, 40)`` in ``(time, lat, lon)`` order.
+Both Dask layouts use one latitude chunk of 88 points and two longitude
+chunks of 120 and 30 points. The fixed-size layout has 14 days in its final
+time chunk, and the calendar-year layout has 365 or 366 days per time chunk.
+
+The benchmark compares three configurations on a local Dask Distributed
+cluster.
+
+#. Fixed-size time chunks of 31 days by default, with Flox disabled.
+#. The same fixed-size time chunks, with Flox enabled.
+#. Calendar-year time chunks using xarray's ``TimeResampler("YS")``,
+   with Flox enabled.
+
+Each configuration runs with both the ``low-memory`` and ``high-memory``
+presets, for six experiments. The benchmark's ``low-memory`` setup also
+halves the configured worker count, rounding down and keeping at least
+one worker, and uses one thread per worker.
+
+.. _benchmark-data-source:
+
+.. admonition:: Benchmark data source
+
+   The benchmark loads the `ECMWF-hosted NetCDF sample`_ through
+   ``earthkit-climate-sample`` using the key
+   ``tasmax_ACCESS-CM2_ssp585_far_future``. The sample contains DeepESD-downscaled
+   daily maximum temperature from the `ACCESS-CM2 model`_ under the CMIP6
+   SSP5-8.5 scenario. The script renames ``tasmax`` to ``tas`` for the indicator.
+
+.. _ECMWF-hosted NetCDF sample: https://sites.ecmwf.int/repository/earthkit-climate/tasmax_ACCESS-CM2_ssp585_far_future.nc
+.. _ACCESS-CM2 model: https://docs.access-hive.org.au/models/access_models/access-cm/
 
 The results below all use earthkit-climate for DDED and include writing the
 result to a temporary NetCDF file in each timed repeat. The script can also
@@ -111,6 +151,7 @@ Install the ``test-benchmark`` extra to run the script from the repository root.
 NetCDF is the default output.
 
 .. code-block:: bash
+
    python tests/integration/dask_performance.py --sink=netcdf
 
 .. list-table:: DDED benchmark with NetCDF output
@@ -124,42 +165,42 @@ NetCDF is the default output.
      - Max peak increase (MiB)
      - Mean peak increase (MiB)
    * - ``high-memory``
-     - 1. No Flox (Standard)
+     - Fixed-size chunks, Flox disabled
      - 19,962
      - 21.500
      - 21.678
      - 434.0
      - 206.9
    * - ``high-memory``
-     - 2. Flox (Standard)
+     - Fixed-size chunks, Flox enabled
      - 21,736
      - 24.097
      - 23.923
      - 104.7
      - 81.5
    * - ``high-memory``
-     - 2b. Flox + TimeResampler
+     - Calendar-year chunks, Flox enabled
      - 3,008
      - 6.363
      - 6.368
      - 2,620.3
      - 2,523.7
    * - ``low-memory``
-     - 1. No Flox (Standard)
+     - Fixed-size chunks, Flox disabled
      - 19,962
      - 29.909
      - 30.187
      - 104.5
      - 90.4
    * - ``low-memory``
-     - 2. Flox (Standard)
+     - Fixed-size chunks, Flox enabled
      - 21,736
      - 32.505
      - 32.386
      - 103.5
      - 46.7
    * - ``low-memory``
-     - 2b. Flox + TimeResampler
+     - Calendar-year chunks, Flox enabled
      - 3,008
      - 7.276
      - 7.275
