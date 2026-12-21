@@ -91,8 +91,8 @@ Benchmark results
 -----------------
 
 The benchmark script (``tests/integration/dask_performance.py``) runs
-earthkit-climate's Degree Days Exceedance Date (DDED) indicator at annual
-frequency on the ACCESS-CM2 SSP5-8.5 far-future daily maximum temperature
+earthkit-climate's :py:func:`Degree Days Exceedance Date <earthkit.climate.indicators.degree_days_exceedance_date>`
+(DDED) indicator at annual frequency on the ACCESS-CM2 SSP5-8.5 far-future daily maximum temperature
 sample. It compares three modes on a local Dask Distributed cluster for each
 preset. The two standard modes use fixed-size time chunks (31 days by default),
 with Flox disabled or enabled. The third mode enables Flox and uses xarray's
