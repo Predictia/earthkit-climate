@@ -1,7 +1,7 @@
 .. SPDX-FileCopyrightText: 2026 European Centre for Medium-Range Weather Forecasts (ECMWF)
 .. SPDX-License-Identifier: Apache-2.0
 
-Using a Dask presets
+Using Dask presets
 ====================================
 
 ``earthkit-climate`` uses xarray to handle array-based data. Although optional, xarray is commonly
@@ -90,42 +90,39 @@ Even if input storage chunks and Dask chunks serve different purposes. The stora
 Benchmark results
 -----------------
 
-The benchmark script (``tests/integration/dask_performance.py``) computes
-annual :py:func:`Degree Days Exceedance Date <earthkit.climate.indicators.degree_days_exceedance_date>`
-(DDED) from daily maximum temperature (see :ref:`the data source <benchmark-data-source>`).
+The benchmark script (``tests/integration/dask_performance.py``) uses daily
+maximum temperature to compute two annual indicators.
 
-The fixed-size Dask input has the following xarray representation.
+* :py:func:`Degree Days Exceedance Date <earthkit.climate.indicators.degree_days_exceedance_date>`
+  (DDED) finds the first day of the year when accumulated degree days cross a
+  threshold. The benchmark passes daily maximum temperature as ``tas`` so both
+  indicators use the same temperature input.
+* :py:func:`TX90P <earthkit.climate.indicators.tx90p>` counts days when maximum
+  temperature exceeds the historical 90th percentile for that day of the year.
+  The script calculates the percentile from 1971–2000 using a rolling five-day
+  window. It computes the threshold once before timing and uses Dask to expand
+  it to daily dates during each run.
 
-.. code-block:: text
+The temperature input contains 10,957 days (2071–2100) on an 88 × 150 grid and
+occupies 551.8 MiB uncompressed. The NetCDF file uses nominal storage chunks of
+``(1000, 40, 40)`` in time, latitude, longitude order. The benchmark runs each
+indicator with four Dask chunk layouts. Lasagna chunks favour reading spatial
+maps over short periods. Spaghetti chunks favour reading long time series for
+small regions. See the `UKCEH gridded-data chunking guide`_ for the terminology.
 
-   <xarray.Dataset> Size: 579MB
-   Dimensions:  (time: 10957, lat: 88, lon: 150)
-   Coordinates:
-     * time     (time) datetime64[ns] 88kB 2071-01-01 2071-01-02 ... 2100-12-31
-     * lat      (lat) float64 704B 35.82 35.87 35.92 35.97 ... 40.07 40.12 40.17
-     * lon      (lon) float64 1kB -7.475 -7.425 -7.375 ... -0.125 -0.075 -0.025
-       height   float64 8B ...
-   Data variables:
-       tas      (time, lat, lon) float32 579MB dask.array<chunksize=(31, 88, 120), meta=np.ndarray>
+* **Lasagna** spans the full 88 × 150 grid and uses 31 days per chunk by default,
+  with 14 days in the last chunk.
+* **Calendar-year lasagna** also spans the full grid. It uses xarray's
+  ``TimeResampler("YS")`` to align each 365- or 366-day chunk with an annual
+  indicator period.
+* **Spaghetti** holds the full time axis in each chunk and splits the grid into
+  tiles of up to 25 × 25 cells. A full tile holds about 26 MiB of raw
+  temperature data.
+* **Ravioli** chunks all three axes. Each chunk covers up to 90 days and
+  80 × 80 grid cells. A full chunk holds about 2.2 MiB of raw temperature
+  data.
 
-The dataset occupies 551.8 MiB uncompressed. The 275.2 MiB NetCDF file
-uses nominal storage chunks of ``(1000, 40, 40)`` in ``(time, lat, lon)`` order.
-Both Dask layouts use one latitude chunk of 88 points and two longitude
-chunks of 120 and 30 points. The fixed-size layout has 14 days in its final
-time chunk, and the calendar-year layout has 365 or 366 days per time chunk.
-
-The benchmark compares three configurations on a local Dask Distributed
-cluster.
-
-#. Fixed-size time chunks of 31 days by default, with Flox disabled.
-#. The same fixed-size time chunks, with Flox enabled.
-#. Calendar-year time chunks using xarray's ``TimeResampler("YS")``,
-   with Flox enabled.
-
-Each configuration runs with both the ``low-memory`` and ``high-memory``
-presets, for six experiments. The benchmark's ``low-memory`` setup also
-halves the configured worker count, rounding down and keeping at least
-one worker, and uses one thread per worker.
+.. _UKCEH gridded-data chunking guide: https://github.com/NERC-CEH/fdri-gridded-notebooks#explanation-why-there-are-temporal-and-spatial-versions-optimised-to-support-uses-cases-such-as-mapping-and-grid-and-catchment-area-extraction
 
 .. _benchmark-data-source:
 
@@ -135,79 +132,178 @@ one worker, and uses one thread per worker.
    ``earthkit-climate-sample`` using the key
    ``tasmax_ACCESS-CM2_ssp585_far_future``. The sample contains DeepESD-downscaled
    daily maximum temperature from the `ACCESS-CM2 model`_ under the CMIP6
-   SSP5-8.5 scenario. The script renames ``tasmax`` to ``tas`` for the indicator.
+   SSP5-8.5 scenario. TX90P also uses
+   ``tasmax_ACCESS-CM2_historical_reference`` for the percentile threshold.
 
 .. _ECMWF-hosted NetCDF sample: https://sites.ecmwf.int/repository/earthkit-climate/tasmax_ACCESS-CM2_ssp585_far_future.nc
 .. _ACCESS-CM2 model: https://docs.access-hive.org.au/models/access_models/access-cm/
 
-The results below all use earthkit-climate for DDED and include writing the
-result to a temporary NetCDF file in each timed repeat. The script can also
-compute the result in memory. The task count comes from the indicator's Dask
-graph before adding the write tasks. The memory columns report the maximum
-and mean across repeats of the peak increase over each repeat's starting
-resident memory, sampled across the benchmark process and its descendants.
+The table shows one timed repeat per configuration. Ravioli was measured in a
+separate run restricted to that layout. Both runs used the same cluster
+settings and local copies of the sample files. The benchmark ran on an Intel
+Core i5-13400 machine with 30 GiB of RAM, using Dask 2026.7.0, xarray 2026.4.0,
+and xclim 1.0.1. Both presets
+used one thread per worker and the benchmark's default setting of no per-worker
+memory limit. The ``high-memory`` preset ran with four workers and
+``low-memory`` ran with two. The timings include writing each result to a
+temporary NetCDF file. The task counts describe the indicator graph before
+adding write tasks. Peak memory is the highest sampled increase in resident
+memory over the start of the repeat, summed across the benchmark process and
+its descendants.
 
-Install the ``test-benchmark`` extra to run the script from the repository root.
-NetCDF is the default output.
+Install the ``test-benchmark`` extra, then run the benchmark from the repository
+root. Omit ``--n_repeats=1`` to use the default three repeats.
 
 .. code-block:: bash
 
-   python tests/integration/dask_performance.py --sink=netcdf
+   python tests/integration/dask_performance.py --sink=netcdf --n_repeats=1
 
-.. list-table:: DDED benchmark with NetCDF output
+Use ``--modes=Ravioli`` to reproduce the Ravioli-only run.
+
+.. list-table:: Annual indicator benchmarks with NetCDF output
    :header-rows: 1
 
    * - Preset
-     - Mode
+     - Indicator
+     - Chunk layout
      - Tasks
-     - Mean time (s)
-     - Median time (s)
-     - Max peak increase (MiB)
-     - Mean peak increase (MiB)
+     - Time (s)
+     - Peak memory increase (MiB)
    * - ``high-memory``
-     - Fixed-size chunks, Flox disabled
-     - 19,962
-     - 21.500
-     - 21.678
-     - 434.0
-     - 206.9
+     - DDED
+     - Lasagna
+     - 11,438
+     - 63.713
+     - 405.8
    * - ``high-memory``
-     - Fixed-size chunks, Flox enabled
-     - 21,736
-     - 24.097
-     - 23.923
-     - 104.7
-     - 81.5
+     - DDED
+     - Calendar-year lasagna
+     - 1,567
+     - 5.279
+     - 2,848.1
    * - ``high-memory``
-     - Calendar-year chunks, Flox enabled
-     - 3,008
-     - 6.363
-     - 6.368
-     - 2,620.3
-     - 2,523.7
+     - DDED
+     - Spaghetti
+     - 24,427
+     - 30.398
+     - 530.5
+   * - ``high-memory``
+     - DDED
+     - Ravioli
+     - 17,914
+     - 18.075
+     - 324.1
+   * - ``high-memory``
+     - TX90P
+     - Lasagna
+     - 7,845
+     - 63.821
+     - 409.1
+   * - ``high-memory``
+     - TX90P
+     - Calendar-year lasagna
+     - 1,372
+     - 4.077
+     - 3,247.5
+   * - ``high-memory``
+     - TX90P
+     - Spaghetti
+     - 13,311
+     - 19.493
+     - 368.8
+   * - ``high-memory``
+     - TX90P
+     - Ravioli
+     - 12,176
+     - 15.043
+     - 921.6
    * - ``low-memory``
-     - Fixed-size chunks, Flox disabled
-     - 19,962
-     - 29.909
-     - 30.187
-     - 104.5
-     - 90.4
+     - DDED
+     - Lasagna
+     - 11,438
+     - 66.369
+     - 79.2
    * - ``low-memory``
-     - Fixed-size chunks, Flox enabled
-     - 21,736
-     - 32.505
-     - 32.386
-     - 103.5
-     - 46.7
+     - DDED
+     - Calendar-year lasagna
+     - 1,567
+     - 5.773
+     - 1,281.1
    * - ``low-memory``
-     - Calendar-year chunks, Flox enabled
-     - 3,008
-     - 7.276
-     - 7.275
-     - 1,349.9
-     - 1,259.2
+     - DDED
+     - Spaghetti
+     - 24,427
+     - 31.524
+     - 144.2
+   * - ``low-memory``
+     - DDED
+     - Ravioli
+     - 17,914
+     - 25.464
+     - 28.6
+   * - ``low-memory``
+     - TX90P
+     - Lasagna
+     - 7,845
+     - 63.570
+     - 463.6
+   * - ``low-memory``
+     - TX90P
+     - Calendar-year lasagna
+     - 1,372
+     - 3.819
+     - 2,486.3
+   * - ``low-memory``
+     - TX90P
+     - Spaghetti
+     - 13,311
+     - 18.440
+     - 224.1
+   * - ``low-memory``
+     - TX90P
+     - Ravioli
+     - 12,176
+     - 20.963
+     - 895.1
 
-Results show that using TimeResampler significantly increases the memory usage, while making the computation much faster. The low memory preset helps to reduce the memory usage in this case, while increasing the mean time by only a 14%. Flox on its own does greatly reduce the memory usage whith a small mean time increase. Thus, it is advised to always use flox, and also TimeResampler, unless the memory available is small. In the latter case, TimeResampler can be avoided.
+Why the indicators respond differently
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+DDED computes an ordered cumulative sum within each year and looks for the
+first threshold crossing. With 31-day Lasagna chunks, the cumulative sum has
+dependencies across the chunks that cover a year. TX90P compares each day
+independently against its day-of-year threshold and then sums the exceedances.
+Partial counts can be combined across chunks. Calendar-year lasagna keeps each
+year in one input chunk for both indicators, reducing the work needed to
+combine data across time chunks. TX90P's daily threshold array adds
+intermediate data alongside the temperature and comparison arrays.
+
+Calendar-year lasagna had the smallest task graphs and the highest measured
+peak memory increases. It took about 4–6 seconds, roughly 12 times as fast as
+31-day Lasagna for DDED and 16 times as fast for TX90P.
+
+Spaghetti has 24 spatial tiles. Each tile contains all the data needed for
+each year. DDED computes the cumulative sum and first crossing separately for
+each tile and year. TX90P can compare temperatures across the tile and
+aggregate the result by year. The Spaghetti graph had 24,427 tasks for DDED
+and 13,311 for TX90P. With Spaghetti, TX90P finished sooner than DDED under
+both presets.
+
+Ravioli used fewer tasks than Spaghetti for both indicators. DDED took
+19–41% less time with Ravioli across the two presets. For TX90P, Ravioli took
+23% less time with ``high-memory`` and 14% more time with ``low-memory``.
+TX90P had a larger measured peak memory increase with Ravioli than with
+Spaghetti under both presets.
+
+The timings include reading and writing data. Each 31-day Lasagna slab
+overlaps the same 1,000-day storage chunks as many neighbouring slabs.
+Calendar-year lasagna reads the grid in fewer, larger slabs. Spaghetti's
+25-cell boundaries cut across the file's 40-cell storage tiles, so adjacent
+tasks can read parts of the same storage chunk. Ravioli's 80-cell spatial
+boundaries align with the 40-cell storage tiles. Its 90-day time boundaries
+split many years and storage chunks. Spaghetti ran faster than 31-day
+Lasagna for both indicators, with larger task graphs. The full runtime
+reflects how chunks access the file as well as the graph's work.
 
 .. seealso::
 

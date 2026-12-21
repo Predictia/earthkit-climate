@@ -46,11 +46,12 @@ _CLUSTER_PRESETS: dict[str, dict[str, Any]] = {
 
 DEFAULT_READ_CHUNKS = {
     "time": 31,
-    "lat": 120,
-    "lon": 120,
+    "lat": -1,
+    "lon": -1,
 }
 
 SPAGHETTI_CHUNKS = {"time": -1, "lat": 25, "lon": 25}
+RAVIOLI_CHUNKS = {"time": 90, "lat": 80, "lon": 80}
 
 TASMAX_SAMPLE_DATASET = "tasmax_ACCESS-CM2_ssp585_far_future"
 TASMAX_REFERENCE_DATASET = "tasmax_ACCESS-CM2_historical_reference"
@@ -226,12 +227,13 @@ def open_sample_tasmax(name: str, chunks: dict[str, int]) -> xr.Dataset:
 
 def load_sample_tasmax_data(chunks: Optional[dict[str, int]]) -> dict[str, xr.Dataset]:
     return {
-        "Fixed-size": open_sample_tasmax(TASMAX_SAMPLE_DATASET, chunks or {}),
-        "Calendar-year": chunk_with_time_resampler(
+        "Lasagna": open_sample_tasmax(TASMAX_SAMPLE_DATASET, chunks or {}),
+        "Calendar-year lasagna": chunk_with_time_resampler(
             open_sample_tasmax(TASMAX_SAMPLE_DATASET, without_time_chunks(chunks)),
             "YS",
         ),
         "Spaghetti": open_sample_tasmax(TASMAX_SAMPLE_DATASET, SPAGHETTI_CHUNKS),
+        "Ravioli": open_sample_tasmax(TASMAX_SAMPLE_DATASET, RAVIOLI_CHUNKS),
     }
 
 
